@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "نظام إدارة لجنة الطعام",
+  "short_name": "لجنة الطعام",
+  "description": "تسجيل الوجبات والمشتريات وحركة الصادر والوارد",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#16243b",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
