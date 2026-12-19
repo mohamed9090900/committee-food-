@@ -1,0 +1,867 @@
+{
+  "version": "2.0.1-demo",
+  "activeCommitteeId": "committee-demo-v2",
+  "committees": [
+    {
+      "id": "committee-demo-v2",
+      "name": "اللجنة التجريبية",
+      "startDate": "2026-12-13",
+      "endDate": "2026-12-19",
+      "officers": [
+        {
+          "id": "off-001",
+          "name": "نبيل",
+          "rank": "عقيد طيار اح"
+        },
+        {
+          "id": "off-002",
+          "name": "عبد الحفيظ",
+          "rank": "عقيد طيار اح"
+        },
+        {
+          "id": "off-003",
+          "name": "عبدالفضيل",
+          "rank": "عقيد طيار"
+        },
+        {
+          "id": "off-004",
+          "name": "عبدالحي",
+          "rank": "مقدم طيار ا ح"
+        },
+        {
+          "id": "off-005",
+          "name": "عبدالنبي",
+          "rank": "مقدم طيار ا ح"
+        },
+        {
+          "id": "off-006",
+          "name": "باهر",
+          "rank": "مقدم جوى"
+        },
+        {
+          "id": "off-007",
+          "name": "الضبه",
+          "rank": "مقدم جوى"
+        },
+        {
+          "id": "off-008",
+          "name": "عمرو عبدالنبي",
+          "rank": "مقدم طيار"
+        },
+        {
+          "id": "off-009",
+          "name": "أبو غالي",
+          "rank": "مقدم طيار"
+        },
+        {
+          "id": "off-010",
+          "name": "شوقي",
+          "rank": "مقدم طيار"
+        },
+        {
+          "id": "off-011",
+          "name": "روبيعي",
+          "rank": "مقدم طيار"
+        },
+        {
+          "id": "off-012",
+          "name": "طارق",
+          "rank": "مقدم طيار"
+        },
+        {
+          "id": "off-013",
+          "name": "سيد إسماعيل",
+          "rank": "رائد طيار"
+        },
+        {
+          "id": "off-014",
+          "name": "عبدالعظيم",
+          "rank": "رائد طيار"
+        },
+        {
+          "id": "off-015",
+          "name": "بسيوني",
+          "rank": "رائد طيار"
+        },
+        {
+          "id": "off-016",
+          "name": "عصمت",
+          "rank": "رائد جوي"
+        },
+        {
+          "id": "off-017",
+          "name": "فقي",
+          "rank": "رائد جوي"
+        },
+        {
+          "id": "off-018",
+          "name": "حسني",
+          "rank": "نقيب  طيار"
+        },
+        {
+          "id": "off-019",
+          "name": "عميره",
+          "rank": "نقيب جوي"
+        },
+        {
+          "id": "off-020",
+          "name": "غنيمي",
+          "rank": "نقيب جوي"
+        },
+        {
+          "id": "off-021",
+          "name": "غمراوي",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-022",
+          "name": "مغربي",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-023",
+          "name": "مروان صفوت",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-024",
+          "name": "عبدالحميد",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-025",
+          "name": "الوكيل",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-026",
+          "name": "خالد",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-027",
+          "name": "حمزه",
+          "rank": "نقيب جوي"
+        },
+        {
+          "id": "off-028",
+          "name": "محمد عبدالله",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-029",
+          "name": "يوسف مسعد",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-030",
+          "name": "عايد",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-031",
+          "name": "بري",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-032",
+          "name": "وجدي",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-033",
+          "name": "فرج",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-034",
+          "name": "قمارى",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-035",
+          "name": "عبده",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-036",
+          "name": "عمر ياسين",
+          "rank": "نقيب جوي"
+        },
+        {
+          "id": "off-037",
+          "name": "عربان",
+          "rank": "نقيب جوي"
+        },
+        {
+          "id": "off-038",
+          "name": "إيهاب",
+          "rank": "نقيب جوي"
+        },
+        {
+          "id": "off-039",
+          "name": "علي نصر",
+          "rank": "نقيب جوي"
+        },
+        {
+          "id": "off-040",
+          "name": "ادهم",
+          "rank": "نقيب جوي"
+        },
+        {
+          "id": "off-041",
+          "name": "حمدي شوقي",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-042",
+          "name": "محمود السيد",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-043",
+          "name": "مصطفي عبدالناصر",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-044",
+          "name": "نجار",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-045",
+          "name": "طارق السعداوى",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-046",
+          "name": "دمسوس",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-047",
+          "name": "عبدالمقصود",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-048",
+          "name": "حمدي ذكي",
+          "rank": "نقيب طيار"
+        },
+        {
+          "id": "off-049",
+          "name": "عبد الناصر",
+          "rank": "ملازم أ طيار"
+        },
+        {
+          "id": "off-050",
+          "name": "عبدالعال",
+          "rank": "ملازم أ طيار"
+        },
+        {
+          "id": "off-051",
+          "name": "فارس",
+          "rank": "ملازم أ طيار"
+        },
+        {
+          "id": "off-052",
+          "name": "شومان",
+          "rank": "ملازم أ طيار"
+        },
+        {
+          "id": "off-053",
+          "name": "حمدي درويش",
+          "rank": "ملازم أ طيار"
+        },
+        {
+          "id": "off-054",
+          "name": "شيخ",
+          "rank": "ملازم أ طيار"
+        },
+        {
+          "id": "off-055",
+          "name": "خواجه",
+          "rank": "ملازم أ طيار"
+        },
+        {
+          "id": "off-056",
+          "name": "سعيد",
+          "rank": "ملازم أ طيار"
+        },
+        {
+          "id": "off-057",
+          "name": "ذهبية",
+          "rank": "ملازم أ طيار"
+        },
+        {
+          "id": "off-058",
+          "name": "مفيد",
+          "rank": "ملازم أ جوي"
+        },
+        {
+          "id": "off-059",
+          "name": "عكاشة",
+          "rank": "ملازم أ طيار"
+        },
+        {
+          "id": "off-060",
+          "name": "رضا",
+          "rank": "ملازم أ طيار"
+        }
+      ],
+      "units": [
+        "كيلو",
+        "جرام",
+        "سندوتش",
+        "طبق",
+        "قطعة",
+        "عبوة",
+        "كيس",
+        "لتر",
+        "زجاجة",
+        "ربطة",
+        "علبة",
+        "كوب",
+        "صينية",
+        "مرة"
+      ],
+      "items": [
+        {
+          "id": "it-banee",
+          "name": "بانيه خام",
+          "unit": "كيلو",
+          "active": true,
+          "price": 220
+        },
+        {
+          "id": "it-turkey-sandwich",
+          "name": "سندوتش رومي",
+          "unit": "سندوتش",
+          "active": true,
+          "price": 35
+        },
+        {
+          "id": "it-cheese-rumi",
+          "name": "جبنة رومي",
+          "unit": "كيلو",
+          "active": true,
+          "price": 420
+        },
+        {
+          "id": "it-bread",
+          "name": "عيش",
+          "unit": "ربطة",
+          "active": true,
+          "price": 15
+        },
+        {
+          "id": "it-chicken",
+          "name": "فراخ",
+          "unit": "كيلو",
+          "active": true,
+          "price": 175
+        },
+        {
+          "id": "it-rice",
+          "name": "أرز",
+          "unit": "كيلو",
+          "active": true,
+          "price": 38
+        },
+        {
+          "id": "it-potato",
+          "name": "بطاطس",
+          "unit": "كيلو",
+          "active": true,
+          "price": 28
+        },
+        {
+          "id": "it-juice",
+          "name": "عصير",
+          "unit": "عبوة",
+          "active": true,
+          "price": 18
+        },
+        {
+          "id": "it-eggs",
+          "name": "بيض",
+          "unit": "قطعة",
+          "active": true,
+          "price": 7
+        },
+        {
+          "id": "it-tea",
+          "name": "شاي",
+          "unit": "كوب",
+          "active": true,
+          "price": 6
+        },
+        {
+          "id": "it-oil",
+          "name": "زيت",
+          "unit": "لتر",
+          "active": true,
+          "price": 85
+        }
+      ],
+      "purchases": [
+        {
+          "id": "inv-demo-001",
+          "date": "2026-12-17",
+          "supplier": "مورد تجريبي",
+          "invoiceNo": "001",
+          "lines": [
+            {
+              "id": "buy-1",
+              "name": "بانيه خام",
+              "qty": 12,
+              "unit": "كيلو",
+              "total": 2640
+            },
+            {
+              "id": "buy-2",
+              "name": "جبنة رومي",
+              "qty": 4,
+              "unit": "كيلو",
+              "total": 1680
+            },
+            {
+              "id": "buy-3",
+              "name": "عيش",
+              "qty": 20,
+              "unit": "ربطة",
+              "total": 300
+            },
+            {
+              "id": "buy-4",
+              "name": "زيت",
+              "qty": 4,
+              "unit": "لتر",
+              "total": 340
+            }
+          ],
+          "total": 4960,
+          "cashPaid": 4000,
+          "credit": 960,
+          "payments": []
+        },
+        {
+          "id": "inv-demo-002",
+          "date": "2026-12-19",
+          "supplier": "مخبز تجريبي",
+          "invoiceNo": "002",
+          "lines": [
+            {
+              "id": "buy-5",
+              "name": "عيش",
+              "qty": 10,
+              "unit": "ربطة",
+              "total": 150
+            }
+          ],
+          "total": 150,
+          "cashPaid": 150,
+          "credit": 0,
+          "payments": []
+        }
+      ],
+      "cashMovements": [
+        {
+          "id": "cash-demo-1",
+          "date": "2026-12-13",
+          "type": "in",
+          "description": "رصيد افتتاحي تجريبي",
+          "amount": 7000
+        },
+        {
+          "id": "cash-demo-2",
+          "date": "2026-12-18",
+          "type": "in",
+          "description": "توريد نقدية تجريبي",
+          "amount": 1200
+        },
+        {
+          "id": "cash-demo-3",
+          "date": "2026-12-19",
+          "type": "out",
+          "description": "مصروف نقل تجريبي",
+          "amount": 250
+        }
+      ],
+      "days": {
+        "2026-12-13": {
+          "date": "2026-12-13",
+          "meals": {
+            "breakfast": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-13-0",
+                  "officerId": "off-001",
+                  "itemId": "it-eggs",
+                  "name": "بيض",
+                  "qty": 2,
+                  "unit": "قطعة"
+                },
+                {
+                  "id": "demo-2026-12-13-1",
+                  "officerId": "off-002",
+                  "itemId": "it-tea",
+                  "name": "شاي",
+                  "qty": 1,
+                  "unit": "كوب"
+                }
+              ]
+            },
+            "lunch": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-13-2",
+                  "officerId": "off-001",
+                  "itemId": "it-banee",
+                  "name": "بانيه خام",
+                  "qty": 1.2,
+                  "unit": "كيلو"
+                },
+                {
+                  "id": "demo-2026-12-13-3",
+                  "officerId": "off-002",
+                  "itemId": "it-potato",
+                  "name": "بطاطس",
+                  "qty": 1.5,
+                  "unit": "كيلو"
+                }
+              ]
+            },
+            "dinner": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-13-4",
+                  "officerId": "off-003",
+                  "itemId": "it-turkey-sandwich",
+                  "name": "سندوتش رومي",
+                  "qty": 2,
+                  "unit": "سندوتش"
+                }
+              ]
+            }
+          }
+        },
+        "2026-12-14": {
+          "date": "2026-12-14",
+          "meals": {
+            "breakfast": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-14-0",
+                  "officerId": "off-004",
+                  "itemId": "it-eggs",
+                  "name": "بيض",
+                  "qty": 2,
+                  "unit": "قطعة"
+                }
+              ]
+            },
+            "lunch": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-14-1",
+                  "officerId": "off-001",
+                  "itemId": "it-banee",
+                  "name": "بانيه خام",
+                  "qty": 1.8,
+                  "unit": "كيلو"
+                },
+                {
+                  "id": "demo-2026-12-14-2",
+                  "officerId": "off-004",
+                  "itemId": "it-rice",
+                  "name": "أرز",
+                  "qty": 2,
+                  "unit": "كيلو"
+                }
+              ]
+            },
+            "dinner": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-14-3",
+                  "officerId": "off-005",
+                  "itemId": "it-turkey-sandwich",
+                  "name": "سندوتش رومي",
+                  "qty": 3,
+                  "unit": "سندوتش"
+                }
+              ]
+            }
+          }
+        },
+        "2026-12-15": {
+          "date": "2026-12-15",
+          "meals": {
+            "breakfast": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-15-0",
+                  "officerId": "off-006",
+                  "itemId": "it-tea",
+                  "name": "شاي",
+                  "qty": 2,
+                  "unit": "كوب"
+                }
+              ]
+            },
+            "lunch": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-15-1",
+                  "officerId": "off-002",
+                  "itemId": "it-banee",
+                  "name": "بانيه خام",
+                  "qty": 2.1,
+                  "unit": "كيلو"
+                },
+                {
+                  "id": "demo-2026-12-15-2",
+                  "officerId": "off-006",
+                  "itemId": "it-chicken",
+                  "name": "فراخ",
+                  "qty": 2.5,
+                  "unit": "كيلو"
+                }
+              ]
+            },
+            "dinner": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-15-3",
+                  "officerId": "off-007",
+                  "itemId": "it-juice",
+                  "name": "عصير",
+                  "qty": 2,
+                  "unit": "عبوة"
+                }
+              ]
+            }
+          }
+        },
+        "2026-12-16": {
+          "date": "2026-12-16",
+          "meals": {
+            "breakfast": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-16-0",
+                  "officerId": "off-003",
+                  "itemId": "it-eggs",
+                  "name": "بيض",
+                  "qty": 1,
+                  "unit": "قطعة"
+                }
+              ]
+            },
+            "lunch": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-16-1",
+                  "officerId": "off-003",
+                  "itemId": "it-banee",
+                  "name": "بانيه خام",
+                  "qty": 2.3,
+                  "unit": "كيلو"
+                },
+                {
+                  "id": "demo-2026-12-16-2",
+                  "officerId": "off-004",
+                  "itemId": "it-potato",
+                  "name": "بطاطس",
+                  "qty": 2,
+                  "unit": "كيلو"
+                }
+              ]
+            },
+            "dinner": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-16-3",
+                  "officerId": "off-001",
+                  "itemId": "it-turkey-sandwich",
+                  "name": "سندوتش رومي",
+                  "qty": 4,
+                  "unit": "سندوتش"
+                }
+              ]
+            }
+          }
+        },
+        "2026-12-17": {
+          "date": "2026-12-17",
+          "meals": {
+            "breakfast": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-17-0",
+                  "officerId": "off-005",
+                  "itemId": "it-tea",
+                  "name": "شاي",
+                  "qty": 1,
+                  "unit": "كوب"
+                }
+              ]
+            },
+            "lunch": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-17-1",
+                  "officerId": "off-005",
+                  "itemId": "it-banee",
+                  "name": "بانيه خام",
+                  "qty": 2.4,
+                  "unit": "كيلو"
+                },
+                {
+                  "id": "demo-2026-12-17-2",
+                  "officerId": "off-002",
+                  "itemId": "it-rice",
+                  "name": "أرز",
+                  "qty": 3,
+                  "unit": "كيلو"
+                }
+              ]
+            },
+            "dinner": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-17-3",
+                  "officerId": "off-006",
+                  "itemId": "it-turkey-sandwich",
+                  "name": "سندوتش رومي",
+                  "qty": 5,
+                  "unit": "سندوتش"
+                }
+              ]
+            }
+          }
+        },
+        "2026-12-18": {
+          "date": "2026-12-18",
+          "meals": {
+            "breakfast": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-18-0",
+                  "officerId": "off-001",
+                  "itemId": "it-eggs",
+                  "name": "بيض",
+                  "qty": 2,
+                  "unit": "قطعة"
+                }
+              ]
+            },
+            "lunch": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-18-1",
+                  "officerId": "off-001",
+                  "itemId": "it-banee",
+                  "name": "بانيه خام",
+                  "qty": 1.7,
+                  "unit": "كيلو"
+                },
+                {
+                  "id": "demo-2026-12-18-2",
+                  "officerId": "off-005",
+                  "itemId": "it-chicken",
+                  "name": "فراخ",
+                  "qty": 3,
+                  "unit": "كيلو"
+                }
+              ]
+            },
+            "dinner": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-18-3",
+                  "officerId": "off-004",
+                  "itemId": "it-turkey-sandwich",
+                  "name": "سندوتش رومي",
+                  "qty": 4,
+                  "unit": "سندوتش"
+                }
+              ]
+            }
+          }
+        },
+        "2026-12-19": {
+          "date": "2026-12-19",
+          "meals": {
+            "breakfast": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-19-0",
+                  "officerId": "off-002",
+                  "itemId": "it-eggs",
+                  "name": "بيض",
+                  "qty": 2,
+                  "unit": "قطعة"
+                },
+                {
+                  "id": "demo-2026-12-19-1",
+                  "officerId": "off-003",
+                  "itemId": "it-tea",
+                  "name": "شاي",
+                  "qty": 2,
+                  "unit": "كوب"
+                }
+              ]
+            },
+            "lunch": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-19-2",
+                  "officerId": "off-002",
+                  "itemId": "it-banee",
+                  "name": "بانيه خام",
+                  "qty": 2.2,
+                  "unit": "كيلو"
+                },
+                {
+                  "id": "demo-2026-12-19-3",
+                  "officerId": "off-003",
+                  "itemId": "it-rice",
+                  "name": "أرز",
+                  "qty": 2.5,
+                  "unit": "كيلو"
+                }
+              ]
+            },
+            "dinner": {
+              "entries": [
+                {
+                  "id": "demo-2026-12-19-4",
+                  "officerId": "off-007",
+                  "itemId": "it-turkey-sandwich",
+                  "name": "سندوتش رومي",
+                  "qty": 6,
+                  "unit": "سندوتش"
+                },
+                {
+                  "id": "demo-2026-12-19-5",
+                  "officerId": "off-008",
+                  "itemId": "it-juice",
+                  "name": "عصير",
+                  "qty": 2,
+                  "unit": "عبوة"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "settings": {
+    "demoMode": true,
+    "lastSavedAt": "2026-12-19T12:00:00.000Z",
+    "lastBackupAt": null
+  }
+}
