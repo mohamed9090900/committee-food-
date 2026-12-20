@@ -91,3 +91,24 @@
 .shift-layout>.meal-people-panel,.shift-layout>section.panel{direction:rtl}
 .shift-layout>div{direction:rtl;min-width:0}
 @media(max-width:760px){.shift-layout{grid-template-columns:1fr;direction:rtl}.shift-layout>.meal-people-panel{position:static;order:0}.shift-layout>div{order:1}}
+
+/* v2.1.2: searchable item picker, shift roster, breakfast cart and grouped meals */
+.item-search-control{position:relative;min-width:0}
+.item-search-input{min-height:42px!important;width:100%}
+.item-search-results{display:grid;gap:5px;max-height:230px;overflow:auto;margin-top:6px;padding:6px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:var(--shadow)}
+.item-search-results[hidden]{display:none}
+.item-search-option{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;border:1px solid transparent;border-radius:8px;background:#f7f9fc;color:var(--ink);padding:9px 11px;text-align:right;font-size:12px}
+.item-search-option:hover{border-color:#b8c8dc;background:var(--blue-soft)}
+.item-search-option small{color:var(--muted);font-size:10px;white-space:nowrap}
+.item-search-empty{padding:10px;text-align:center;font-size:11px}
+.meal-people-list{display:grid;gap:6px;max-height:310px;overflow:auto;margin-top:8px}
+.shift-roster-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-height:55vh;overflow:auto;margin-top:12px}
+.shift-roster-option{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;font-size:11px;min-width:0}
+.shift-roster-option input{accent-color:var(--blue)}
+.shift-roster-option span{font-weight:700;min-width:0}
+.shift-roster-option small{margin-right:auto;color:var(--muted);font-size:9px;white-space:nowrap}
+.breakfast-cart input{width:88px;min-height:36px;padding:6px 8px;border:1px solid #dce3ec;border-radius:8px}
+.meal-component-list{display:grid;gap:5px;min-width:210px}
+.meal-component-line{display:flex;justify-content:space-between;gap:12px;padding:5px 7px;background:#f7f9fc;border-radius:6px;font-size:10px;white-space:normal}
+.meal-component-line strong{white-space:nowrap;color:var(--navy)}
+@media(max-width:760px){.shift-roster-options{grid-template-columns:1fr}.meal-people-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:240px}.item-search-option{padding:11px}.breakfast-cart input{width:76px}}
