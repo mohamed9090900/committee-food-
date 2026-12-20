@@ -1,9 +1,8 @@
 /* GitHub Pages-compatible offline shell. Cache version changes with each release. */
-const CACHE = 'committee-food-pages-2-1-1';
+const CACHE = 'committee-food-pages-2-1-2';
 const CORE = [
   './', './index.html', './styles.css', './app.js', './manifest.json',
-  './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png',
-  './assets/icon-1024.png', './assets/officers.json', './assets/demo-data-v2.json'
+  './assets/icon.svg', './assets/officers.json', './assets/demo-data-v2.json'
 ];
 const NETWORK_FIRST = /\.(?:html|js|css|json|webmanifest|manifest)(?:\?|$)/i;
 self.addEventListener('install', event => {
@@ -11,7 +10,7 @@ self.addEventListener('install', event => {
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(key => key.startsWith('food-committee-') && key !== CACHE).map(key => caches.delete(key))))
+    .then(keys => Promise.all(keys.filter(key => key.startsWith('committee-food-pages-') && key !== CACHE).map(key => caches.delete(key))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', event => {
