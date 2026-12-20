@@ -237,6 +237,6 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
     process.exitCode = 1;
   } finally {
     w.close();
-    rt.dom.close();
+    // window.close() releases the JSDOM runtime.
   }
 })();
