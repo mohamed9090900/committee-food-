@@ -42,11 +42,13 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
   const rt = createRuntime(), w = rt.w, d = w.document;
   try {
     await waitFor(() => d.querySelector('.meal-tabs-simple'), 'first app render');
-    check('The 2.4.1 interface loads without replacing existing data', () => {
+    check('The 2.4.2 interface loads without replacing existing data', () => {
       const current = active(state(w), rt.cId);
       expect(current, 'Active committee must remain present.');
       expect(rt.originalIds.every(id => Object.values(current.days).flatMap(x => Object.values(x.meals || {}).flatMap(m => (m.entries || []).map(e => e.id))).includes(id)), 'Existing meal records must remain untouched.');
       expect(current.items.some(x => x.id === 'qa-item-kilo'), 'Existing catalog records plus QA fixture should remain.');
+      expect(d.querySelector('.brand img')?.getAttribute('src') === 'assets/committee-logo.webp', 'Sidebar must use the square logo asset.');
+      expect(d.querySelector('.top-logo')?.getAttribute('src') === 'assets/committee-logo.webp', 'Header must use the square logo asset.');
     });
     check('Fixed quantity shortcuts have the agreed order and unit conversion', () => {
       const kg = w.fixedQuantityButtons('كيلو');
