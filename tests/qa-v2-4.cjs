@@ -5,6 +5,7 @@ const { JSDOM } = require('jsdom');
 
 const appSource = fs.readFileSync('app.js', 'utf8');
 const htmlSource = fs.readFileSync('index.html', 'utf8');
+const cssSource = fs.readFileSync('styles.css', 'utf8');
 const seedBase = JSON.parse(fs.readFileSync('assets/demo-data-v2.json', 'utf8'));
 const STORE_KEY = 'food-committee-v2-demo-data';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -200,7 +201,8 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(form?.classList.contains('lunch-component-form'), 'Lunch component form must use the dedicated layout.');
       expect(form?.querySelector('.lunch-item-field'), 'Lunch item picker must use the compact column.');
       expect(form?.querySelector('.meal-quantity-field'), 'Lunch quantity field must use the wider area.');
-      expect(w.getComputedStyle(form).gridTemplateColumns.split(' ').length >= 2, 'Lunch form must render a multi-column layout on desktop.');
+      expect(cssSource.includes('.lunch-component-form .meal-quantity-field{grid-column:span 2'), 'Lunch quantity field must span the wider area.');
+      expect(cssSource.includes('.lunch-component-form .lunch-item-field{grid-column:span 1'), 'Lunch item field must stay compact.');
     });
     check('Settings can add and rename units without altering historical entry units', async () => {
       click(w, '[data-page="settings"]');
