@@ -277,12 +277,12 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       unit.dispatchEvent(new w.Event('change', { bubbles: true }));
       expect(d.querySelector('#purchase-qty-shortcuts').textContent.includes('50 جم'), 'Kilogram must show the 50 g shortcut.');
       click(w, '#purchase-qty-shortcuts button[data-value="0.05"]');
-      expect(Number(d.querySelector('#purchase-line-qty').value) === 0.05, '50 g must add 0.05 kg to purchase quantity.');
+      expect(Number(d.querySelector('#purchase-line-qty').value) === 0.05, '50 g shortcut must select 0.05 kg.');
       unit.value = 'كيس';
       unit.dispatchEvent(new w.Event('change', { bubbles: true }));
       expect([...d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut')].map(x => x.textContent).join('|') === '¼|½|¾|1', 'Bag purchase quantity must use fractions up to one.');
       click(w, '#purchase-qty-shortcuts button[data-value="0.5"]');
-      expect(Number(d.querySelector('#purchase-line-qty').value) === 0.55, 'Half a bag must add to the current quantity.');
+      expect(Number(d.querySelector('#purchase-line-qty').value) === 0.5, 'Half a bag shortcut must select half a bag.');
     });
     check('Purchase invoice item fields and invoice lines are stacked vertically', async () => {
       click(w, '[data-page="purchases"]');
