@@ -225,6 +225,70 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(!current.items.some(x => ['صنف اختبار إفطار','مكون اختبار غداء','صنف اختبار عشاء'].includes(x.name)), 'No temporary item should leak into the catalog.');
     });
 
+
+    check('Invoice editing preserves payments and protects the paid amount', async () => {
+      click(w, '[data-page="purchases"]');
+      await sleep(20);
+      const date = d.querySelector('#global-date').value;
+      fill(w, '#purchase-line-add [name="name"]', 'بند فاتورة اختبار');
+      fill(w, '#purchase-line-add [name="qty"]', '1');
+      fill(w, '#purchase-line-add [name="unit"]', 'كيلو');
+      fill(w, '#purchase-line-add [name="total"]', '100');
+      await submit(w, '#purchase-line-add');
+      fill(w, '#purchase-save [name="supplier"]', 'مورد اختبار');
+      fill(w, '#purchase-save [name="invoiceNo"]', 'QA-INV-1');
+      fill(w, '#purchase-save [name="date"]', date);
+      fill(w, '#purchase-save [name="cashPaid"]', '40');
+      await submit(w, '#purchase-save');
+      let c = active(state(w), rt.cId);
+      let invoice = c.purchases.find(x => x.invoiceNo === 'QA-INV-1');
+      expect(invoice && invoice.total === 100 && invoice.cashPaid === 40, 'Initial invoice must save with its actual paid amount.');
+      click(w, '[data-action="pay-invoice"][data-id="' + invoice.id + '"]');
+      fill(w, '#invoice-payment [name="amount"]', '10');
+      fill(w, '#invoice-payment [name="date"]', date);
+      await submit(w, '#invoice-payment');
+      c = active(state(w), rt.cId);
+      invoice = c.purchases.find(x => x.id === invoice.id);
+      expect(invoice.cashPaid === 40 && invoice.payments.reduce((s, x) => s + x.amount, 0) === 10, 'Partial payment must remain separately recorded.');
+      click(w, '[data-action="edit-purchase"][data-id="' + invoice.id + '"]');
+      fill(w, '#purchase-edit [name="supplier"]', 'مورد بعد التعديل');
+      fill(w, '#purchase-edit [name="invoiceNo"]', 'QA-INV-2');
+      fill(w, '#purchase-edit [name="lineTotal"]', '80');
+      await submit(w, '#purchase-edit');
+      c = active(state(w), rt.cId);
+      invoice = c.purchases.find(x => x.id === invoice.id);
+      expect(invoice.total === 80 && invoice.supplier === 'مورد بعد التعديل' && invoice.invoiceNo === 'QA-INV-2', 'Invoice header and line amount must update.');
+      expect(invoice.cashPaid === 40 && invoice.payments.reduce((s, x) => s + x.amount, 0) === 10 && invoice.credit === 30, 'Editing must retain paid history and recalculate the outstanding balance.');
+      click(w, '[data-action="edit-purchase"][data-id="' + invoice.id + '"]');
+      click(w, '[data-action="purchase-edit-add-line"]');
+      const newNames = d.querySelectorAll('#purchase-edit [name="lineName"]');
+      const newQtys = d.querySelectorAll('#purchase-edit [name="lineQty"]');
+      const newTotals = d.querySelectorAll('#purchase-edit [name="lineTotal"]');
+      const newUnits = d.querySelectorAll('#purchase-edit [name="lineUnit"]');
+      expect(newNames.length === 2, 'The invoice editor must add a new line.');
+      newNames[1].value = 'نقل';
+      newQtys[1].value = '1';
+      newUnits[1].value = 'مرة';
+      newTotals[1].value = '10';
+      await submit(w, '#purchase-edit');
+      c = active(state(w), rt.cId);
+      invoice = c.purchases.find(x => x.id === invoice.id);
+      expect(invoice.lines.length === 2 && invoice.total === 90, 'New invoice line must be saved into the invoice total.');
+      click(w, '[data-action="edit-purchase"][data-id="' + invoice.id + '"]');
+      click(w, '[data-action="purchase-edit-remove-line"][data-index="1"]');
+      await submit(w, '#purchase-edit');
+      c = active(state(w), rt.cId);
+      invoice = c.purchases.find(x => x.id === invoice.id);
+      expect(invoice.lines.length === 1 && invoice.total === 80, 'Removing an invoice line must recalculate the total.');
+      click(w, '[data-action="edit-purchase"][data-id="' + invoice.id + '"]');
+      fill(w, '#purchase-edit [name="lineTotal"]', '40');
+      await submit(w, '#purchase-edit');
+      c = active(state(w), rt.cId);
+      invoice = c.purchases.find(x => x.id === invoice.id);
+      expect(invoice.total === 80, 'The editor must reject a total below the paid amount.');
+      expect(invoice.cashPaid === 40 && invoice.payments.reduce((s, x) => s + x.amount, 0) === 10, 'Rejected edits must not alter the payment record.');
+    });
+
     let failed = 0;
     for (const item of checks) {
       try { await item.fn(); process.stdout.write('PASS ' + item.name + '\n'); }
