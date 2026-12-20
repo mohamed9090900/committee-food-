@@ -1,5 +1,5 @@
 /* GitHub Pages-compatible offline shell. Cache version changes with each release. */
-const CACHE = 'committee-food-pages-2-1-3';
+const CACHE = 'committee-food-pages-2-2-0';
 const CORE = [
   './', './index.html', './styles.css', './app.js', './manifest.json',
   './assets/icon.svg', './assets/officers.json', './assets/demo-data-v2.json'
