@@ -12,9 +12,9 @@
   "theme_color": "#16243b",
   "icons": [
     {
-      "src": "assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "assets/committee-logo.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
       "purpose": "any"
     }
   ]
