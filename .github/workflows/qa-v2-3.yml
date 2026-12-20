@@ -1,0 +1,22 @@
+name: Committee Food v2.3 QA
+on:
+  push:
+    branches:
+      - feature/2.3-quantity-invoices
+  pull_request:
+    branches:
+      - main
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate JavaScript syntax
+        run: node --check app.js
+      - name: Run v2.3 checks
+        run: node tests/qa-v2-3.cjs
