@@ -1,8 +1,8 @@
 /* GitHub Pages-compatible offline shell. Cache version changes with each release. */
-const CACHE = 'committee-food-pages-2-4-1';
+const CACHE = 'committee-food-pages-2-4-2';
 const CORE = [
   './', './index.html', './styles.css', './app.js', './manifest.json',
-  './assets/committee-logo.jpg', './assets/officers.json', './assets/demo-data-v2.json'
+  './assets/committee-logo.jpg', './assets/committee-logo.webp', './assets/officers.json', './assets/demo-data-v2.json'
 ];
 const NETWORK_FIRST = /\.(?:html|js|css|json|webmanifest|manifest)(?:\?|$)/i;
 self.addEventListener('install', event => {

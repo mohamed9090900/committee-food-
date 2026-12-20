@@ -155,7 +155,8 @@
 
 
 /* v2.2.2: committee brand, meal editor, report and balance refinements */
-.top-logo,.brand img{object-fit:contain;background:#16243b}
+.top-logo,.brand img{object-fit:contain;object-position:center;background:#16243b}
+.brand img{border-radius:10px}
 .cash-balance-highlight{border:2px solid #315b83!important;background:linear-gradient(135deg,#edf5ff,#fff)!important;box-shadow:0 5px 16px rgba(34,82,128,.12);position:relative}
 .cash-balance-highlight strong{color:#174e7b!important;font-size:25px}
 .cash-balance-highlight:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:#315b83;border-radius:12px 0 0 12px}
