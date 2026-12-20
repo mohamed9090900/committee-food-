@@ -150,7 +150,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       await submit(w, '#custom-meal-item-add');
       click(w, '[data-action="save-meal-cart"][data-meal="dinner"]');
       await sleep(100);
-      const c = active(state(w), rt.cId), date = d.querySelector('#global-date').value, saved = entries(c, date, 'dinner').filter(x => x.name === 'صنف اختبار عشاء');
+      let c = active(state(w), rt.cId); const date = d.querySelector('#global-date').value, saved = entries(c, date, 'dinner').filter(x => x.name === 'صنف اختبار عشاء');
       expect(saved.length === 2 && saved.every(x => x.isTemporaryItem === true && x.lineTotal === 20), 'Dinner temporary item should be saved with correct price.');
       expect(!c.items.some(x => x.name === 'صنف اختبار عشاء'), 'Dinner temporary item must not be added to catalog.');
       const order = saved[0].orderId;
