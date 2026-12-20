@@ -42,37 +42,46 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
   const rt = createRuntime(), w = rt.w, d = w.document;
   try {
     await waitFor(() => d.querySelector('.meal-tabs-simple'), 'first app render');
-    check('The 2.4 interface loads without replacing existing data', () => {
+    check('The 2.4.1 interface loads without replacing existing data', () => {
       const current = active(state(w), rt.cId);
       expect(current, 'Active committee must remain present.');
       expect(rt.originalIds.every(id => Object.values(current.days).flatMap(x => Object.values(x.meals || {}).flatMap(m => (m.entries || []).map(e => e.id))).includes(id)), 'Existing meal records must remain untouched.');
       expect(current.items.some(x => x.id === 'qa-item-kilo'), 'Existing catalog records plus QA fixture should remain.');
     });
-    check('Kilogram shortcuts convert grams into decimal kilograms', () => {
-      const c = active(state(w), rt.cId), buttons = c.quantityButtons['كيلو'];
-      expect(buttons.some(x => x.label === '50 جم' && x.value === 0.05), '50 g must equal 0.05 kg.');
-      expect(buttons.some(x => x.label === '100 جم' && x.value === 0.1), '100 g must equal 0.1 kg.');
-      expect(buttons.some(x => x.label === '150 جم' && x.value === 0.15), '150 g must equal 0.15 kg.');
-      expect(buttons.some(x => x.label === '200 جم' && x.value === 0.2), '200 g must equal 0.2 kg.');
-      expect(buttons.some(x => x.label === '¼' && x.value === 0.25), 'Quarter shortcut must be numeric.');
-      expect(buttons.some(x => x.label === '½' && x.value === 0.5), 'Half shortcut must be numeric.');
-      expect(buttons.some(x => x.label === '¾' && x.value === 0.75), 'Three-quarter shortcut must be numeric.');
-      expect([1,2,3,4,5].every(v => buttons.some(x => x.label === String(v) && x.value === v)), 'Full quantity buttons 1 to 5 must exist.');
+    check('Fixed quantity shortcuts have the agreed order and unit conversion', () => {
+      const kg = w.fixedQuantityButtons('كيلو');
+      expect(kg.map(x => x.label).join('|') === '50 جم|¼|½|¾|1', 'Kilogram shortcuts must follow 50 g, quarter, half, three-quarter, one.');
+      expect(kg.map(x => x.value).join('|') === '0.05|0.25|0.5|0.75|1', 'Kilogram shortcuts must convert grams and fractions correctly.');
+      const grams = w.fixedQuantityButtons('جرام');
+      expect(grams.map(x => x.label).join('|') === '50 جم|1' && grams[0].value === 50, 'Gram units must use 50 g and one gram.');
+      const liter = w.fixedQuantityButtons('لتر');
+      expect(liter[0].label === '50 مل' && liter[0].value === 0.05, 'Liter units must convert 50 ml into 0.05 liter.');
+      const sandwich = w.fixedQuantityButtons('سندوتش');
+      expect(sandwich.map(x => x.label).join('|') === '¼|½|¾|1', 'Piece-based units must not show gram buttons.');
     });
-    check('The 150 g shortcut adds 0.15 kg and calculates the correct total', async () => {
+    check('Shortcut buttons render as one compact row in the agreed order', () => {
+      const holder = d.createElement('div');
+      holder.innerHTML = w.quantityShortcutsMarkup(w.activeCommittee(), 'كيلو', 'qty-qa');
+      const buttons = [...holder.querySelectorAll('.quantity-shortcut')];
+      expect(buttons.length === 5, 'Exactly five kilogram shortcut buttons should render.');
+      expect(buttons.map(x => x.textContent).join('|') === '50 جم|¼|½|¾|1', 'Rendered shortcut order must match the approved layout.');
+      expect(!holder.querySelector('.quantity-shortcut-group'), 'Shortcut buttons must not be split into titled groups.');
+      expect(buttons.every(x => x.dataset.target === 'qty-qa'), 'Every shortcut must target the requested quantity input.');
+    });
+    check('The 50 g shortcut adds 0.05 kg and calculates the correct total', async () => {
       click(w, '[data-action="select-all-shift"]');
       fill(w, '#breakfast-item-search', 'دقيق اختبار QA');
       await sleep(20);
       click(w, '[data-action="meal-cart-add-item"][data-id="qa-item-kilo"]');
-      click(w, '.quantity-shortcuts[data-quantity-unit="كيلو"] button[data-value="0.15"]');
+      click(w, '.quantity-shortcuts[data-quantity-unit="كيلو"] button[data-value="0.05"]');
       const input = get(d.querySelector('#meal-qty-breakfast-0'));
-      expect(Number(input.value) === 0.15, 'The displayed quantity must be 0.15 kg.');
-      expect(d.querySelector('#meal-cart-line-total-breakfast-0').textContent.includes('15'), '100 EGP/kg × 0.15 kg must equal 15 EGP.');
+      expect(Number(input.value) === 0.05, 'The displayed quantity must be 0.15 kg.');
+      expect(d.querySelector('#meal-cart-line-total-breakfast-0').textContent.includes('5'), '100 EGP/kg × 0.05 kg must equal 5 EGP.');
       click(w, '[data-action="save-meal-cart"][data-meal="breakfast"]');
       await sleep(100);
       const c = active(state(w), rt.cId), date = d.querySelector('#global-date').value, saved = entries(c, date, 'breakfast').filter(x => x.itemId === 'qa-item-kilo');
       expect(saved.length === 2, 'The shared meal must create one line per selected officer.');
-      expect(saved.every(x => x.totalQty === 0.15 && x.lineTotal === 15 && x.unitPrice === 100), 'Per-officer rows must retain the full group quantity and total.');
+      expect(saved.every(x => x.totalQty === 0.05 && x.lineTotal === 5 && x.unitPrice === 100), 'Per-officer rows must retain the full group quantity and total.');
       expect(saved.every(x => x.isTemporaryItem !== true), 'Catalog lines must not be marked temporary.');
     });
     check('Breakfast accepts a temporary item and keeps it outside the catalog', async () => {
@@ -82,9 +91,9 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       fill(w, '[data-custom-item-form="breakfast"] [name="itemName"]', 'صنف اختبار إفطار');
       fill(w, '[data-custom-item-form="breakfast"] [name="unit"]', 'كيلو');
       fill(w, '[data-custom-item-form="breakfast"] [name="price"]', '100');
-      click(w, '#breakfast-custom-shortcuts button[data-value="0.15"]');
-      expect(Number(d.querySelector('#breakfast-custom-qty').value) === 0.15, 'The grams shortcut must work in temporary item mode.');
-      expect(d.querySelector('#breakfast-custom-total').textContent.includes('15'), 'Temporary item estimate must recalculate.');
+      click(w, '#breakfast-custom-shortcuts button[data-value="0.05"]');
+      expect(Number(d.querySelector('#breakfast-custom-qty').value) === 0.05, 'The grams shortcut must work in temporary item mode.');
+      expect(d.querySelector('#breakfast-custom-total').textContent.includes('5'), 'Temporary item estimate must recalculate.');
       await submit(w, '#custom-meal-item-add');
       expect(d.querySelector('.temporary-item-pill'), 'Temporary entry must be visibly marked.');
       click(w, '[data-action="save-meal-cart"][data-meal="breakfast"]');
@@ -92,7 +101,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const c = active(state(w), rt.cId), date = d.querySelector('#global-date').value, saved = entries(c, date, 'breakfast').filter(x => x.name === 'صنف اختبار إفطار');
       expect(saved.length === 2, 'Temporary breakfast item must be shared across the selected officers.');
       expect(saved.every(x => x.itemId === '' && x.isTemporaryItem === true && x.unit === 'كيلو'), 'Temporary rows must be explicitly flagged and have no catalog ID.');
-      expect(saved.every(x => x.totalQty === 0.15 && x.lineTotal === 15), 'Temporary item pricing must be correct.');
+      expect(saved.every(x => x.totalQty === 0.05 && x.lineTotal === 5), 'Temporary item pricing must be correct.');
       expect(!c.items.some(x => x.name === 'صنف اختبار إفطار'), 'Temporary items must not enter the unified catalog.');
     });
     check('Dinner supports numeric fractions and manual one-time items', async () => {
@@ -151,7 +160,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       fill(w, '#unit-add [name="name"]', 'صندوق QA');
       await submit(w, '#unit-add');
       let c = active(state(w), rt.cId);
-      expect(c.units.includes('صندوق QA') && Array.isArray(c.quantityButtons['صندوق QA']), 'Adding a unit must create its quick button configuration.');
+      expect(c.units.includes('صندوق QA'), 'Adding a unit must create its quick button configuration.');
       fill(w, '#item-add [name="name"]', 'صنف داخل وحدة QA');
       fill(w, '#item-add [name="unit"]', 'صندوق QA');
       fill(w, '#item-add [name="price"]', '7');
@@ -165,46 +174,12 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const historic = entries(c, d.querySelector('#global-date').value, 'breakfast').find(x => x.name === 'صنف اختبار إفطار');
       expect(historic && historic.unit === 'كيلو', 'Renaming a unit must not rewrite historical meal snapshots.');
     });
-    check('Quick quantity controls can be added, edited, reordered and deleted', async () => {
+    check('Settings keep unit management but remove shortcut customization', async () => {
       click(w, '[data-page="settings"]');
       await sleep(20);
-      let add = get(d.querySelector('form[data-form-kind="unit-quick-add"][data-unit="كيلو"]'));
-      fill(w, 'form[data-form-kind="unit-quick-add"][data-unit="كيلو"] [name="label"]', '300 جم');
-      fill(w, 'form[data-form-kind="unit-quick-add"][data-unit="كيلو"] [name="value"]', '0.3');
-      fill(w, 'form[data-form-kind="unit-quick-add"][data-unit="كيلو"] [name="group"]', 'grams');
-      await submit(w, 'form[data-form-kind="unit-quick-add"][data-unit="كيلو"]');
-      let c = active(state(w), rt.cId);
-      expect(c.quantityButtons['كيلو'].some(x => x.label === '300 جم' && x.value === 0.3), 'New shortcut should be stored.');
-      const firstBefore = c.quantityButtons['كيلو'][0].id;
-      const firstEdit = get(d.querySelector('form[data-form-kind="unit-quick-edit"][data-unit="كيلو"]'));
-      fill(w, 'form[data-form-kind="unit-quick-edit"][data-unit="كيلو"] [name="label"]', '50 جم معدل');
-      fill(w, 'form[data-form-kind="unit-quick-edit"][data-unit="كيلو"] [name="value"]', '0.06');
-      await submit(w, 'form[data-form-kind="unit-quick-edit"][data-unit="كيلو"]');
-      c = active(state(w), rt.cId);
-      expect(c.quantityButtons['كيلو'].find(x => x.id === firstBefore).label === '50 جم معدل' && c.quantityButtons['كيلو'].find(x => x.id === firstBefore).value === 0.06, 'Existing shortcut should be editable.');
-      const beforeMove = c.quantityButtons['كيلو'].map(x => x.id);
-      click(w, '[data-action="move-quantity-button"][data-unit="كيلو"][data-direction="down"]');
-      await sleep(80);
-      c = active(state(w), rt.cId);
-      expect(c.quantityButtons['كيلو'][0].id !== beforeMove[0], 'Moving a shortcut down must change its position.');
-      const toDelete = c.quantityButtons['كيلو'].find(x => x.label === '300 جم');
-      click(w, '[data-action="delete-quantity-button"][data-unit="كيلو"][data-id="' + toDelete.id + '"]');
-      await sleep(80);
-      c = active(state(w), rt.cId);
-      expect(!c.quantityButtons['كيلو'].some(x => x.id === toDelete.id), 'Delete shortcut must remove it.');
-    });
-    check('Duplicate and invalid quick quantity buttons are rejected', async () => {
-      const c0 = active(state(w), rt.cId), before = c0.quantityButtons['كيلو'].length;
-      fill(w, 'form[data-form-kind="unit-quick-add"][data-unit="كيلو"] [name="label"]', '50 جم معدل');
-      fill(w, 'form[data-form-kind="unit-quick-add"][data-unit="كيلو"] [name="value"]', '0.05');
-      await submit(w, 'form[data-form-kind="unit-quick-add"][data-unit="كيلو"]');
-      let c = active(state(w), rt.cId);
-      expect(c.quantityButtons['كيلو'].length === before, 'Duplicate shortcut labels must be rejected.');
-      fill(w, 'form[data-form-kind="unit-quick-add"][data-unit="كيلو"] [name="label"]', 'صفر');
-      fill(w, 'form[data-form-kind="unit-quick-add"][data-unit="كيلو"] [name="value"]', '0');
-      await submit(w, 'form[data-form-kind="unit-quick-add"][data-unit="كيلو"]');
-      c = active(state(w), rt.cId);
-      expect(c.quantityButtons['كيلو'].length === before, 'Zero quantity shortcut must be rejected.');
+      const content = d.querySelector('#page-content');
+      expect(!content.querySelector('.unit-shortcut-managers,.unit-shortcut-editor,.unit-quick-form'), 'Settings must not render quantity shortcut customization.');
+      expect(content.textContent.includes('وحدات القياس'), 'Settings must retain the unit management section.');
     });
     check('Deleting a unit in use offers replacement and preserves catalog records', async () => {
       click(w, '[data-action="delete-unit"][data-unit="صندوق معدل QA"]');
