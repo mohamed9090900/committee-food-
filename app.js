@@ -119,6 +119,7 @@ function groupBreakfastOrders(entries){
 async function saveBreakfastCart(){
  const c=activeCommittee(),ids=[...selectedOfficers].filter(id=>(c.shiftOfficerIds||[]).includes(id));
  if(!ids.length||!breakfastDraft.length){toast('اختار ضباط الوجبة وأضف صنفًا واحدًا على الأقل','error');return;}
+ if(breakfastDraft.some(x=>!(n(x.qty)>0))){toast('اكتب كمية صحيحة لكل صنف','error');return;}
  const d=getDay(selectedDate,true),orderId=uid('breakfast-order');
  breakfastDraft.forEach(line=>{
   const batchId=uid('breakfast-line');
