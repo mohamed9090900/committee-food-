@@ -214,3 +214,53 @@
 .temporary-item-pill{display:inline-flex;margin-inline-start:6px;padding:2px 7px;border-radius:20px;background:#fff5df;color:#946414;font-size:10px;font-weight:800;vertical-align:middle}
 .custom-item-form .field small{line-height:1.6}
 @media(max-width:600px){.quantity-shortcut{flex-basis:54px;width:54px;min-width:54px}.meal-quantity-control{min-width:135px}.custom-item-form{padding:9px}}
+
+
+/* v2.4.3: lunch layout, editable breakfast/dinner orders and centered committee logo */
+.topbar{min-height:126px;padding:14px 30px}
+.top-title{flex:1;min-width:150px}
+.top-title h1{margin:0;font-size:20px;color:var(--navy);font-weight:800}
+.top-center-brand{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;z-index:1;pointer-events:none}
+.top-logo{width:88px;height:88px;object-fit:contain;object-position:center;border-radius:17px;background:transparent;box-shadow:none;padding:1px}
+.top-controls{position:relative;z-index:2}
+.lunch-component-form{grid-template-columns:minmax(150px,.9fr) minmax(280px,1.7fr) minmax(150px,.9fr);align-items:start}
+.lunch-component-form .lunch-item-field{grid-column:span 1;min-width:0}
+.lunch-component-form .meal-quantity-field{grid-column:span 2;min-width:0}
+.lunch-component-form .stat{min-height:62px;padding:10px 12px}
+.lunch-component-form .stat strong{font-size:18px}
+.custom-item-form[data-meal="lunch"]{grid-template-columns:minmax(150px,.9fr) minmax(250px,1.5fr) minmax(150px,.9fr);align-items:start}
+.custom-item-form[data-meal="lunch"]>.field.span2{grid-column:span 1}
+.custom-item-form[data-meal="lunch"]>.meal-quantity-field{grid-column:span 2}
+.custom-item-form[data-meal="lunch"] .stat{min-height:62px;padding:10px 12px}
+.meal-order-edit-total{min-height:65px!important;padding:10px 13px!important;margin-bottom:12px}
+.meal-order-edit-form .table-wrap{max-height:55vh}
+.meal-order-edit-form table{min-width:620px}
+.meal-order-edit-form input,.meal-order-edit-form select{min-height:36px;max-width:100%;width:100%;padding:6px 8px}
+.meal-order-edit-form td:first-child{min-width:180px}
+.meal-order-edit-form td:nth-child(2){min-width:90px}
+.meal-order-edit-form td:nth-child(3){min-width:110px}
+.meal-order-edit-form td:nth-child(4){min-width:115px}
+@media(max-width:920px){
+ .lunch-component-form{grid-template-columns:minmax(150px,.8fr) minmax(250px,1.4fr)}
+ .lunch-component-form .lunch-item-field{grid-column:span 1}
+ .lunch-component-form .meal-quantity-field{grid-column:span 1}
+ .custom-item-form[data-meal="lunch"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .custom-item-form[data-meal="lunch"]>.field.span2{grid-column:span 1}
+ .custom-item-form[data-meal="lunch"]>.meal-quantity-field{grid-column:span 2}
+}
+@media(max-width:760px){
+ .topbar{min-height:152px;padding:12px 14px 14px;display:flex;align-items:stretch;flex-wrap:wrap;gap:9px}
+ .mobile-menu{position:absolute;top:14px;right:14px;z-index:3}
+ .top-title{display:none}
+ .top-center-brand{position:relative;left:auto;top:auto;transform:none;width:100%;height:82px;justify-content:center}
+ .top-logo{width:78px;height:78px;border-radius:15px}
+ .top-controls{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .lunch-component-form,.custom-item-form[data-meal="lunch"]{grid-template-columns:1fr}
+ .lunch-component-form .lunch-item-field,.lunch-component-form .meal-quantity-field,
+ .custom-item-form[data-meal="lunch"]>.field.span2,.custom-item-form[data-meal="lunch"]>.meal-quantity-field{grid-column:1/-1}
+}
+@media(max-width:420px){
+ .topbar{min-height:145px}
+ .top-center-brand{height:76px}
+ .top-logo{width:72px;height:72px}
+}
