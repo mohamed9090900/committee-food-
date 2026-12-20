@@ -167,3 +167,33 @@
 #lunch-qty-unit,.lunch-edit-unit{display:block;margin-top:5px;color:var(--muted);font-size:11px}
 #lunch-meal-edit select{min-width:150px;max-width:100%}
 #lunch-meal-edit input[name="componentQty"]{width:110px;min-height:36px;padding:6px 8px}
+
+
+/* v2.3.0: meal quantity units and expandable invoice editing */
+.meal-quantity-field{min-width:0}
+.meal-quantity-field>input{width:100%;min-height:42px}
+.quantity-unit-label{display:block;margin-top:5px;color:var(--muted);font-size:11px;font-weight:700}
+.meal-quantity-control{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:108px}
+.meal-cart-qty{width:100%;min-width:108px;min-height:42px;text-align:center}
+.breakfast-cart td:nth-child(2){min-width:128px}
+.invoice-details{min-width:130px}
+.invoice-details summary{display:inline-flex;cursor:pointer;color:var(--blue);font-size:11px;font-weight:700;padding:6px 9px;border:1px solid #d6e3f3;border-radius:8px;background:#f7faff;white-space:nowrap}
+.invoice-details[open] summary{margin-bottom:8px}
+.invoice-details-body{min-width:260px;max-width:520px;padding:8px;border:1px solid var(--line);border-radius:9px;background:#fbfcfe}
+.invoice-details-body table{min-width:280px;width:100%}
+.invoice-details-body th,.invoice-details-body td{font-size:11px;padding:7px 8px;white-space:normal}
+.invoice-edit-meta{margin:10px 0 14px}
+.invoice-edit-meta .stat{min-height:70px;padding:10px 12px}
+.invoice-edit-meta .stat strong{font-size:17px}
+.invoice-edit-form .field.span3{min-width:0}
+.invoice-edit-table{max-height:48vh}
+.invoice-edit-table table{min-width:680px}
+.invoice-edit-table input,.invoice-edit-table select{width:100%;min-width:90px;min-height:36px}
+.invoice-edit-table td:first-child input[name="lineName"]{min-width:170px}
+@media(max-width:760px){
+ .meal-quantity-control{min-width:100px}
+ .meal-cart-qty{min-width:100px}
+ .invoice-edit-meta{grid-template-columns:1fr 1fr}
+ .invoice-edit-meta .stat:last-child{grid-column:1/-1}
+ .invoice-details-body{max-width:calc(100vw - 110px)}
+}
