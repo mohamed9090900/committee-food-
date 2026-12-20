@@ -43,7 +43,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
   const rt = createRuntime(), w = rt.w, d = w.document;
   try {
     await waitFor(() => d.querySelector('.meal-tabs-simple'), 'first app render');
-    check('The 2.4.3 interface loads without replacing existing data', () => {
+    check('The 2.4.4 interface loads without replacing existing data', () => {
       const current = active(state(w), rt.cId);
       expect(current, 'Active committee must remain present.');
       expect(rt.originalIds.every(id => Object.values(current.days).flatMap(x => Object.values(x.meals || {}).flatMap(m => (m.entries || []).map(e => e.id))).includes(id)), 'Existing meal records must remain untouched.');
@@ -251,6 +251,33 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
     });
 
 
+    check('Purchase invoice item fields and invoice lines are stacked vertically', async () => {
+      click(w, '[data-page="purchases"]');
+      await sleep(20);
+      const form = d.querySelector('#purchase-line-add');
+      expect(form?.classList.contains('purchase-line-form'), 'Invoice item form must use the vertical layout.');
+      expect(['name','qty','unit','total','kind'].every(name => !!form.querySelector('[name="'+name+'"]')), 'All invoice line fields must remain available.');
+      expect(cssSource.includes('.purchase-line-form{'), 'Invoice item form must have a dedicated vertical style.');
+      expect(cssSource.includes('grid-template-columns:minmax(0,1fr)'), 'Invoice item form must use one column.');
+      fill(w, '#purchase-line-add [name="name"]', 'بند أول QA');
+      fill(w, '#purchase-line-add [name="qty"]', '2');
+      fill(w, '#purchase-line-add [name="unit"]', 'كيلو');
+      fill(w, '#purchase-line-add [name="total"]', '100');
+      await submit(w, '#purchase-line-add');
+      fill(w, '#purchase-line-add [name="name"]', 'بند ثاني QA');
+      fill(w, '#purchase-line-add [name="qty"]', '1');
+      fill(w, '#purchase-line-add [name="unit"]', 'مرة');
+      fill(w, '#purchase-line-add [name="total"]', '25');
+      await submit(w, '#purchase-line-add');
+      const cards = [...d.querySelectorAll('.purchase-draft-card')];
+      expect(cards.length === 2, 'Each added item must appear as its own stacked card.');
+      expect(cards[0].textContent.includes('بند أول QA') && cards[1].textContent.includes('بند ثاني QA'), 'Invoice items must appear one below another in entry order.');
+      expect(cards.every(card => card.querySelector('.purchase-draft-details')), 'Each stacked item must show quantity, unit and line total.');
+      click(w, '[data-action="delete-purchase-line"][data-index="1"]');
+      expect(d.querySelectorAll('.purchase-draft-card').length === 1 && d.querySelector('.purchase-draft-card').textContent.includes('بند أول QA'), 'Deleting an item must retain the other invoice item.');
+      click(w, '[data-action="delete-purchase-line"][data-index="0"]');
+      expect(d.querySelectorAll('.purchase-draft-card').length === 0, 'The draft must become empty after removing its last item.');
+    });
     check('Invoice editing preserves payments and protects the paid amount', async () => {
       click(w, '[data-page="purchases"]');
       await sleep(20);
