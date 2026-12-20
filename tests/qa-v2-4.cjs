@@ -49,6 +49,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(current.items.some(x => x.id === 'qa-item-kilo'), 'Existing catalog records plus QA fixture should remain.');
       expect(d.querySelector('.brand img')?.getAttribute('src') === 'assets/committee-logo.webp', 'Sidebar must use the square logo asset.');
       expect(d.querySelector('.top-logo')?.getAttribute('src') === 'assets/committee-logo.webp', 'Header must use the square logo asset.');
+      expect(d.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href') === 'assets/committee-logo.webp', 'Home screen icon must use the square logo asset.');
     });
     check('Fixed quantity shortcuts have the agreed order and unit conversion', () => {
       const kg = w.fixedQuantityButtons('كيلو');
