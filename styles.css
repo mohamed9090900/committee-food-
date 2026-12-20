@@ -272,7 +272,7 @@
  grid-template-columns:minmax(0,1fr);
  gap:12px;
  max-width:640px;
- margin:0 auto 16px 0;
+ margin:0 0 16px auto;
  padding:14px;
  border:1px solid var(--line);
  border-radius:12px;
@@ -306,3 +306,8 @@
  .purchase-draft-details{grid-template-columns:1fr}
  .purchase-draft-details>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
 }
+
+/* v2.4.5: right aligned purchase form and shared quantity shortcuts */
+.purchase-line-form{margin-right:0;margin-left:auto}
+.purchase-line-form .quantity-shortcuts{justify-content:flex-start}
+@media(max-width:600px){.purchase-line-form{margin-right:0;margin-left:0}}
