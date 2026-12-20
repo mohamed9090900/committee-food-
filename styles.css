@@ -116,3 +116,11 @@
 /* Keep the shift roster readable in the narrow left column */
 .meal-people-list{grid-template-columns:1fr}
 @media(max-width:760px){.meal-people-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* v2.1.3: settings actions and shared breakfast/dinner cashier */
+.unit-chip button{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:50%;width:20px;height:20px;background:#f7e7e4;color:#9a3f34;font-size:15px;line-height:1;cursor:pointer}
+.unit-chip button:hover{background:#f2d1cb}
+#items-search{max-width:100%;margin-bottom:4px}
+.meal-cart-qty{width:88px;min-height:36px;padding:6px 8px;border:1px solid #dce3ec;border-radius:8px}
+.item-search-results{z-index:5;position:relative}
