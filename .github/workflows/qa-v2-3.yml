@@ -1,0 +1,28 @@
+name: Committee Food v2.4 Functional QA
+on:
+  push:
+    branches:
+      - feature/2.3-quantity-invoices
+  pull_request:
+    branches:
+      - main
+jobs:
+  functional-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install DOM test runtime
+        run: npm install --no-save jsdom@26
+      - name: Parse application JavaScript
+        run: node --check app.js
+      - name: Run functional and regression tests
+        run: node tests/qa-v2-4.cjs
+      - name: Verify release assets and app version
+        run: |
+          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');const m=JSON.parse(fs.readFileSync('manifest.json','utf8'));const s=fs.readFileSync('sw.js','utf8');if(!h.includes('2.4.0')||!h.includes('assets/committee-logo.jpg')||!m.icons.some(i=>i.src==='assets/committee-logo.jpg'&&i.type==='image/jpeg')||!s.includes('committee-food-pages-2-4-0')||!fs.existsSync('assets/committee-logo.jpg'))process.exit(1);console.log('Release assets verified');"
