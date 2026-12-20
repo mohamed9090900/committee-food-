@@ -142,3 +142,13 @@
 .officer-statement>.panel{box-shadow:none;margin-top:14px}
 .officer-statement .field small{font-size:10px;line-height:1.7;color:var(--muted)}
 @media(max-width:760px){.cash-half table{min-width:430px}.statement-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* v2.2.1 committee logo in the main program header */
+.top-title{display:flex;align-items:center;gap:12px}
+.top-logo{width:48px;height:48px;object-fit:contain;border-radius:12px;flex-shrink:0;background:#16243b;box-shadow:0 3px 10px rgba(22,36,59,.12)}
+.top-title-copy{min-width:0}
+@media(max-width:760px){.top-title{gap:8px}.top-logo{width:40px;height:40px;border-radius:10px}}
+.purchase-payments{margin-top:8px;min-width:170px}
+.payment-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line);font-size:11px}
+.payment-row:last-child{border-bottom:0}
