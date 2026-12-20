@@ -5,6 +5,7 @@ const { JSDOM } = require('jsdom');
 
 const appSource = fs.readFileSync('app.js', 'utf8');
 const htmlSource = fs.readFileSync('index.html', 'utf8');
+const cssSource = fs.readFileSync('styles.css', 'utf8');
 const seedBase = JSON.parse(fs.readFileSync('assets/demo-data-v2.json', 'utf8'));
 const STORE_KEY = 'food-committee-v2-demo-data';
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -42,13 +43,14 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
   const rt = createRuntime(), w = rt.w, d = w.document;
   try {
     await waitFor(() => d.querySelector('.meal-tabs-simple'), 'first app render');
-    check('The 2.4.2 interface loads without replacing existing data', () => {
+    check('The 2.4.3 interface loads without replacing existing data', () => {
       const current = active(state(w), rt.cId);
       expect(current, 'Active committee must remain present.');
       expect(rt.originalIds.every(id => Object.values(current.days).flatMap(x => Object.values(x.meals || {}).flatMap(m => (m.entries || []).map(e => e.id))).includes(id)), 'Existing meal records must remain untouched.');
       expect(current.items.some(x => x.id === 'qa-item-kilo'), 'Existing catalog records plus QA fixture should remain.');
       expect(d.querySelector('.brand img')?.getAttribute('src') === 'assets/committee-logo.webp', 'Sidebar must use the square logo asset.');
-      expect(d.querySelector('.top-logo')?.getAttribute('src') === 'assets/committee-logo.webp', 'Header must use the square logo asset.');
+      expect(d.querySelector('.top-center-brand .top-logo')?.getAttribute('src') === 'assets/committee-logo.webp', 'Header must use the square logo asset in the center.');
+      expect(!d.querySelector('.topbar .eyebrow'), 'The redundant system name must not appear in the header.');
       expect(d.querySelector('link[rel="apple-touch-icon"]')?.getAttribute('href') === 'assets/committee-logo.webp', 'Home screen icon must use the square logo asset.');
     });
     check('Fixed quantity shortcuts have the agreed order and unit conversion', () => {
@@ -78,7 +80,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       click(w, '[data-action="meal-cart-add-item"][data-id="qa-item-kilo"]');
       click(w, '.quantity-shortcuts[data-quantity-unit="كيلو"] button[data-value="0.05"]');
       const input = get(d.querySelector('#meal-qty-breakfast-0'));
-      expect(Number(input.value) === 0.05, 'The displayed quantity must be 0.15 kg.');
+      expect(Number(input.value) === 0.05, 'The displayed quantity must be 0.05 kg.');
       expect(d.querySelector('#meal-cart-line-total-breakfast-0').textContent.includes('5'), '100 EGP/kg × 0.05 kg must equal 5 EGP.');
       click(w, '[data-action="save-meal-cart"][data-meal="breakfast"]');
       await sleep(100);
@@ -86,6 +88,34 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(saved.length === 2, 'The shared meal must create one line per selected officer.');
       expect(saved.every(x => x.totalQty === 0.05 && x.lineTotal === 5 && x.unitPrice === 100), 'Per-officer rows must retain the full group quantity and total.');
       expect(saved.every(x => x.isTemporaryItem !== true), 'Catalog lines must not be marked temporary.');
+    });
+    check('Breakfast invoices can be edited while preserving the same officers and entry IDs', async () => {
+      const before = active(state(w), rt.cId), date = d.querySelector('#global-date').value;
+      const original = entries(before, date, 'breakfast').find(x => x.itemId === 'qa-item-kilo');
+      expect(original && original.orderId, 'The test invoice must be saved as a grouped order.');
+      const orderId = original.orderId;
+      const oldIds = entries(before, date, 'breakfast').filter(x => x.orderId === orderId).map(x => x.id).sort();
+      const oldOfficers = entries(before, date, 'breakfast').filter(x => x.orderId === orderId).map(x => x.officerId).sort();
+      click(w, '[data-action="edit-meal-order"][data-meal="breakfast"][data-id="' + orderId + '"]');
+      fill(w, '#meal-order-edit [name="lineQty"]', '0.1');
+      fill(w, '#meal-order-edit [name="linePrice"]', '120');
+      await submit(w, '#meal-order-edit');
+      const after = active(state(w), rt.cId), edited = entries(after, date, 'breakfast').filter(x => x.orderId === orderId);
+      expect(edited.length === oldIds.length, 'Editing must keep one record per original officer.');
+      expect(edited.map(x => x.id).sort().join('|') === oldIds.join('|'), 'Editing must preserve the original entry IDs.');
+      expect(edited.map(x => x.officerId).sort().join('|') === oldOfficers.join('|'), 'Editing must preserve the original officer set.');
+      expect(edited.every(x => x.totalQty === 0.1 && x.unitPrice === 120 && x.lineTotal === 12), 'Updated quantity, unit price and invoice total must be saved.');
+    });
+    check('The newest breakfast item is placed at the top of the invoice', () => {
+      const c = active(state(w), rt.cId), candidates = c.items.filter(x => x.active !== false && x.id !== 'qa-item-kilo');
+      expect(candidates.length >= 2, 'The test data must contain two additional catalog items.');
+      click(w, '[data-action="meal-cart-add-item"][data-id="' + candidates[0].id + '"]');
+      click(w, '[data-action="meal-cart-add-item"][data-id="' + candidates[1].id + '"]');
+      const rows = [...d.querySelectorAll('.breakfast-cart tbody tr')];
+      expect(rows.length === 2, 'Both selected items must be present in the draft invoice.');
+      expect(rows[0].textContent.includes(candidates[1].name), 'The second item added must appear first.');
+      click(w, '[data-action="remove-meal-cart-item"][data-meal="breakfast"][data-index="1"]');
+      click(w, '[data-action="remove-meal-cart-item"][data-meal="breakfast"][data-index="0"]');
     });
     check('Breakfast accepts a temporary item and keeps it outside the catalog', async () => {
       click(w, '[data-action="meal-tab"][data-meal="breakfast"]');
@@ -120,9 +150,17 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       await submit(w, '#custom-meal-item-add');
       click(w, '[data-action="save-meal-cart"][data-meal="dinner"]');
       await sleep(100);
-      const c = active(state(w), rt.cId), date = d.querySelector('#global-date').value, saved = entries(c, date, 'dinner').filter(x => x.name === 'صنف اختبار عشاء');
+      let c = active(state(w), rt.cId); const date = d.querySelector('#global-date').value, saved = entries(c, date, 'dinner').filter(x => x.name === 'صنف اختبار عشاء');
       expect(saved.length === 2 && saved.every(x => x.isTemporaryItem === true && x.lineTotal === 20), 'Dinner temporary item should be saved with correct price.');
       expect(!c.items.some(x => x.name === 'صنف اختبار عشاء'), 'Dinner temporary item must not be added to catalog.');
+      const order = saved[0].orderId;
+      click(w, '[data-action="edit-meal-order"][data-meal="dinner"][data-id="' + order + '"]');
+      fill(w, '#meal-order-edit [name="lineQty"]', '0.75');
+      fill(w, '#meal-order-edit [name="linePrice"]', '50');
+      await submit(w, '#meal-order-edit');
+      c = active(state(w), rt.cId);
+      const edited = entries(c, date, 'dinner').filter(x => x.orderId === order);
+      expect(edited.length === 2 && edited.every(x => x.totalQty === 0.75 && x.lineTotal === 37.5), 'Dinner invoice editing must update the total for the same officers.');
     });
     check('Lunch supports manual temporary components and correct group totals', async () => {
       click(w, '[data-action="meal-tab"][data-meal="lunch"]');
@@ -156,6 +194,15 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       await waitFor(() => second.window.document.querySelector('.meal-tabs-simple'), 'reload after temporary item save');
       expect(second.window.document.querySelector('#page-content').textContent.includes('صنف اختبار إفطار'), 'Reload must display saved temporary breakfast item.');
       second.window.close();
+    });
+    check('Lunch layout gives more width to quantity and keeps price cards compact', () => {
+      click(w, '[data-action="meal-tab"][data-meal="lunch"]');
+      const form = d.querySelector('#lunch-component-add');
+      expect(form?.classList.contains('lunch-component-form'), 'Lunch component form must use the dedicated layout.');
+      expect(form?.querySelector('.lunch-item-field'), 'Lunch item picker must use the compact column.');
+      expect(form?.querySelector('.meal-quantity-field'), 'Lunch quantity field must use the wider area.');
+      expect(cssSource.includes('.lunch-component-form .meal-quantity-field{grid-column:span 2'), 'Lunch quantity field must span the wider area.');
+      expect(cssSource.includes('.lunch-component-form .lunch-item-field{grid-column:span 1'), 'Lunch item field must stay compact.');
     });
     check('Settings can add and rename units without altering historical entry units', async () => {
       click(w, '[data-page="settings"]');
