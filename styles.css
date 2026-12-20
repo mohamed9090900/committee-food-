@@ -112,3 +112,7 @@
 .meal-component-line{display:flex;justify-content:space-between;gap:12px;padding:5px 7px;background:#f7f9fc;border-radius:6px;font-size:10px;white-space:normal}
 .meal-component-line strong{white-space:nowrap;color:var(--navy)}
 @media(max-width:760px){.shift-roster-options{grid-template-columns:1fr}.meal-people-list{grid-template-columns:repeat(2,minmax(0,1fr));max-height:240px}.item-search-option{padding:11px}.breakfast-cart input{width:76px}}
+
+/* Keep the shift roster readable in the narrow left column */
+.meal-people-list{grid-template-columns:1fr}
+@media(max-width:760px){.meal-people-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
