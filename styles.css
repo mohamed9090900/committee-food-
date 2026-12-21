@@ -311,3 +311,30 @@
 .purchase-line-form{margin-right:0;margin-left:auto}
 .purchase-line-form .quantity-shortcuts{justify-content:flex-start}
 @media(max-width:600px){.purchase-line-form{margin-right:0;margin-left:0}}
+
+
+/* v2.4.6: committee closing ledger, debt detail and compact officer management */
+.closing-period-note{font-size:11px;margin-top:8px}
+.closing-table .closing-officer-link{padding:0;border:0;background:transparent;color:var(--navy);font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.closing-table td:first-child small{display:block;margin-top:3px}
+.closing-table-hint{font-size:11px;margin-top:9px}
+.closing-totals{margin-top:14px}
+.positive-text{color:var(--green);font-weight:800}
+.negative-text{color:var(--red);font-weight:800}
+.closing-balance-cards{margin:12px 0}
+.debt-stat{width:100%;text-align:right;cursor:pointer;font:inherit}
+.debt-stat:hover{filter:brightness(.98)}
+.settings-officers-panel{padding:0;overflow:hidden}
+.settings-officers-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;cursor:pointer;list-style:none}
+.settings-officers-summary::-webkit-details-marker{display:none}
+.settings-officers-summary::after{content:'+';font-size:20px;color:var(--muted);margin-inline-start:8px}
+.settings-officers-panel[open]>.settings-officers-summary::after{content:'−'}
+.settings-officers-summary small{color:var(--muted);font-size:11px}
+.settings-officers-content{padding:0 15px 15px}
+.settings-officer-table-wrap{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.settings-officer-table-wrap table{margin:0}
+.settings-officer-table-wrap thead th{position:sticky;top:0;background:#f7f9fc;z-index:1}
+@media(max-width:760px){
+ .closing-totals,.closing-balance-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .closing-table{min-width:670px}
+}
