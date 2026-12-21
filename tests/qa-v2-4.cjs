@@ -43,7 +43,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
   const rt = createRuntime(), w = rt.w, d = w.document;
   try {
     await waitFor(() => d.querySelector('.meal-tabs-simple'), 'first app render');
-    check('The 2.4.5 interface loads without replacing existing data', () => {
+    check('The 2.4.6 interface loads without replacing existing data', () => {
       const current = active(state(w), rt.cId);
       expect(current, 'Active committee must remain present.');
       expect(rt.originalIds.every(id => Object.values(current.days).flatMap(x => Object.values(x.meals || {}).flatMap(m => (m.entries || []).map(e => e.id))).includes(id)), 'Existing meal records must remain untouched.');
@@ -372,6 +372,105 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       invoice = c.purchases.find(x => x.id === invoice.id);
       expect(invoice.total === 80, 'The editor must reject a total below the paid amount.');
       expect(invoice.cashPaid === 40 && invoice.payments.reduce((s, x) => s + x.amount, 0) === 10, 'Rejected edits must not alter the payment record.');
+    });
+
+
+    check('The consumption report no longer contains officer accounts or meal breakdowns', async () => {
+      click(w, '[data-page="reports"]');
+      await sleep(20);
+      const content = d.querySelector('#page-content');
+      expect(!content.textContent.includes('كشف حساب الضابط'), 'Officer statements must be removed from the consumption report.');
+      expect(!content.textContent.includes('الاستهلاك حسب الوجبة'), 'Consumption by meal must be removed from the consumption report.');
+      expect(d.querySelector('[data-page="closing"]'), 'The committee closing page must be available in the navigation.');
+      expect(content.textContent.includes('إجمالي كل صنف'), 'The report must retain meal item quantities.');
+    });
+    check('Committee closing supports manual officers, automatic incoming endorsements and daily statements', async () => {
+      let c = active(state(w), rt.cId);
+      const first = c.officers[0], second = c.officers[1], date = d.querySelector('#global-date').value;
+      expect(first && second && first.id !== second.id, 'Two officers are required for this test.');
+      const dday = w.getDay(date, true);
+      for (const meal of ['breakfast','lunch','dinner']) dday.meals[meal].entries = dday.meals[meal].entries.filter(e => e.officerId !== first.id && e.officerId !== second.id);
+      const addEntry = (officer, meal, amount, suffix) => {
+        const batchId = 'closing-qa-' + suffix;
+        dday.meals[meal].entries.push({
+          id:'entry-' + batchId, batchId, officerId:officer.id, officerName:officer.name,
+          itemId:'qa-item-kilo', name:'دقيق اختبار QA', qty:1, totalQty:1, unit:'كيلو',
+          unitPrice:amount, lineTotal:amount, officerShare:amount
+        });
+      };
+      addEntry(first,'breakfast',50,'first-breakfast');
+      addEntry(first,'lunch',80,'first-lunch');
+      addEntry(first,'dinner',45,'first-dinner');
+      addEntry(second,'breakfast',70,'second-breakfast');
+      addEntry(second,'lunch',40,'second-lunch');
+      await w.save();
+      click(w, '[data-page="closing"]');
+      fill(w, '#closing-period-filter [name="from"]', date);
+      fill(w, '#closing-period-filter [name="to"]', date);
+      await submit(w, '#closing-period-filter');
+      const manualSelect = d.querySelector('#closing-add-officer [name="officerId"]');
+      expect(manualSelect && [...manualSelect.options].some(x => x.value === second.id), 'The existing officer list must be available for manual addition.');
+      manualSelect.value = second.id;
+      await submit(w, '#closing-add-officer');
+      let secondRow = d.querySelector('.closing-table [data-id="' + second.id + '"]')?.closest('tr');
+      expect(secondRow && secondRow.textContent.includes('مضاف يدويًا'), 'A database officer manually added must appear in closing.');
+      expect(secondRow.children[1].textContent.includes('110') && secondRow.children[4].textContent.includes('110'), 'Manual officer consumption must show before any endorsement.');
+      click(w, '[data-page="cash"]');
+      const addCash = async (officer, amount, description) => {
+        fill(w, '#cash-movement-add [name="description"]', description);
+        fill(w, '#cash-movement-add [name="amount"]', String(amount));
+        const type = d.querySelector('#cash-movement-add [name="type"]');
+        if (type) type.value = 'in';
+        const linked = d.querySelector('#cash-movement-add [name="officerId"]');
+        expect(linked, 'Incoming movement must allow linking an officer.');
+        linked.value = officer.id;
+        await submit(w, '#cash-movement-add');
+      };
+      await addCash(first,100,'تصديق اختبار تلقائي أول');
+      await addCash(second,150,'تصديق اختبار يدوي ثم تلقائي');
+      c = active(state(w), rt.cId);
+      const firstMovement = c.cashMovements.find(x => x.description === 'تصديق اختبار تلقائي أول');
+      expect(firstMovement && firstMovement.officerId === first.id, 'Incoming endorsement must be stored against the selected officer.');
+      click(w, '[data-page="closing"]');
+      const firstRow = d.querySelector('.closing-table [data-id="' + first.id + '"]')?.closest('tr');
+      secondRow = d.querySelector('.closing-table [data-id="' + second.id + '"]')?.closest('tr');
+      expect(firstRow && firstRow.textContent.includes('من الوارد'), 'An incoming endorsement must add an officer automatically to closing.');
+      expect(firstRow.children[1].textContent.includes('175') && firstRow.children[2].textContent.includes('100') && firstRow.children[4].textContent.includes('75'), 'First officer must show 175 consumption, 100 endorsement and 75 due.');
+      expect(secondRow && secondRow.textContent.includes('من الوارد'), 'A manually added officer must automatically link to later incoming credit.');
+      expect(secondRow.children[1].textContent.includes('110') && secondRow.children[2].textContent.includes('150') && secondRow.children[3].textContent.includes('40') && secondRow.children[4].textContent.includes('0'), 'Second officer must show 40 remaining from 150 endorsement against 110 consumption.');
+      click(w, '[data-action="closing-open-officer"][data-id="' + first.id + '"]');
+      const statement = d.querySelector('#page-content');
+      expect(statement.textContent.includes('ملخص يومي') && statement.textContent.includes('تفاصيل الوجبات'), 'Clicking an officer name must open daily and item-level statement details.');
+      expect(statement.textContent.includes('175 ج') && statement.textContent.includes('100 ج') && statement.textContent.includes('75 ج'), 'Officer statement must show meal consumption, endorsement and amount due.');
+      click(w, '[data-action="closing-back"]');
+      expect(typeof w.editCashMovement === 'function', 'Cash movement edit must remain available.');
+      w.editCashMovement(firstMovement.id);
+      fill(w, '#cash-movement-edit [name="amount"]', '120');
+      await submit(w, '#cash-movement-edit');
+      click(w, '[data-page="closing"]');
+      const editedRow = d.querySelector('.closing-table [data-id="' + first.id + '"]')?.closest('tr');
+      expect(editedRow && editedRow.children[2].textContent.includes('120') && editedRow.children[4].textContent.includes('55'), 'Editing an incoming endorsement must immediately update the closing balance.');
+      c = active(state(w), rt.cId);
+      expect(c.closingOfficerIds.includes(second.id), 'Manual closing membership must persist in committee data.');
+      expect(c.cashMovements.find(x => x.id === firstMovement.id).amount === 120, 'Edited endorsement amount must persist.');
+    });
+    check('Officer settings are collapsed and their roster has a scroll limit', async () => {
+      click(w, '[data-page="settings"]');
+      await sleep(20);
+      const roster = d.querySelector('.settings-officers-panel');
+      expect(roster && !roster.open, 'Officer management must be collapsed by default.');
+      expect(cssSource.includes('.settings-officer-table-wrap{max-height:260px;overflow:auto'), 'Officer list must use a capped scrollable height.');
+      expect(roster.querySelector('#officer-add') && roster.querySelector('#officer-search'), 'Adding and searching officers must stay available.');
+    });
+    check('The debt tile opens outstanding supplier invoice details', async () => {
+      click(w, '[data-page="cash"]');
+      await sleep(20);
+      click(w, '[data-action="open-debt-details"]');
+      await sleep(20);
+      const content = d.querySelector('#page-content');
+      expect(content.querySelector('h2')?.textContent === 'الدين القائم', 'Debt tile must open the outstanding debt page.');
+      expect(content.textContent.includes('QA-INV-2') && content.textContent.includes('مورد بعد التعديل'), 'Outstanding debt page must list the supplier invoice.');
+      expect(content.textContent.includes('30 ج'), 'Outstanding debt must equal invoice total minus recorded payments.');
     });
 
     let failed = 0;
