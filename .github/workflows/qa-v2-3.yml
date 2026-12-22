@@ -2,7 +2,7 @@ name: Committee Food v2.4.9 Functional QA
 on:
   push:
     branches:
-      - feature/lunch-per-officer-cost-zebra-2-4-8
+      - feature/meal-cost-per-officer-2-4-9
   pull_request:
     branches:
       - main
