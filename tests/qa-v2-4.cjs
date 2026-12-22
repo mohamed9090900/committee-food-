@@ -455,7 +455,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(c.cashMovements.find(x => x.id === firstMovement.id).amount === 120, 'Edited endorsement amount must persist.');
     });
     check('Legacy group lunch cost is divided per officer and shown in the closing account', async () => {
-      const c = active(state(w), rt.cId), third = c.officers[2], fourth = c.officers[3], date = d.querySelector('#global-date').value;
+      const c = w.activeCommittee(), third = c.officers[2], fourth = c.officers[3], date = d.querySelector('#global-date').value;
       expect(third && fourth, 'Two additional officers are required for the legacy lunch calculation test.');
       const day = w.getDay(date, true), batchId = 'legacy-group-lunch-cost-qa';
       for (const officer of [third, fourth]) {
