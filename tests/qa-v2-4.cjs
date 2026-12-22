@@ -43,7 +43,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
   const rt = createRuntime(), w = rt.w, d = w.document;
   try {
     await waitFor(() => d.querySelector('.meal-tabs-simple'), 'first app render');
-    check('The 2.4.6 interface loads without replacing existing data', () => {
+    check('The 2.4.8 interface loads without replacing existing data', () => {
       const current = active(state(w), rt.cId);
       expect(current, 'Active committee must remain present.');
       expect(rt.originalIds.every(id => Object.values(current.days).flatMap(x => Object.values(x.meals || {}).flatMap(m => (m.entries || []).map(e => e.id))).includes(id)), 'Existing meal records must remain untouched.');
@@ -453,6 +453,32 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       c = active(state(w), rt.cId);
       expect(c.closingOfficerIds.includes(second.id), 'Manual closing membership must persist in committee data.');
       expect(c.cashMovements.find(x => x.id === firstMovement.id).amount === 120, 'Edited endorsement amount must persist.');
+    });
+    check('Legacy group lunch cost is divided per officer and shown in the closing account', async () => {
+      const c = w.activeCommittee(), third = c.officers[2], fourth = c.officers[3], date = d.querySelector('#global-date').value;
+      expect(third && fourth, 'Two additional officers are required for the legacy lunch calculation test.');
+      const day = w.getDay(date, true), batchId = 'legacy-group-lunch-cost-qa';
+      for (const officer of [third, fourth]) {
+        day.meals.lunch.entries.push({
+          id:'entry-' + batchId + '-' + officer.id, batchId, officerId:officer.id, officerName:officer.name,
+          itemId:'qa-item-kilo', name:'وجبة غداء جماعية قديمة', qty:1, totalQty:2, unit:'كيلو',
+          unitPrice:120, lineTotal:120
+        });
+        if (!c.closingOfficerIds.includes(officer.id)) c.closingOfficerIds.push(officer.id);
+      }
+      await w.save();
+      const rows = w.committeeClosingRows(c, date, date).rows;
+      const thirdRow = rows.find(x => x.id === third.id), fourthRow = rows.find(x => x.id === fourth.id);
+      expect(thirdRow && Math.abs(thirdRow.lunch - 60) < 0.001, 'A 120 EGP group lunch with two officers must be charged as 60 EGP to the first officer.');
+      expect(fourthRow && Math.abs(fourthRow.lunch - 60) < 0.001, 'The same group lunch must be charged as 60 EGP to the second officer.');
+      click(w, '[data-page="closing"]');
+      const tr = d.querySelector('.closing-table [data-id="' + third.id + '"]')?.closest('tr');
+      expect(tr && tr.children[2].textContent.includes('60'), 'The closing ledger must display the individual lunch cost in the officer row.');
+      expect(d.querySelector('.closing-table thead th:nth-child(3)')?.textContent.includes('تكلفة الغداء للفرد'), 'The lunch column must clearly identify the cost as an individual amount.');
+      expect(cssSource.includes('.closing-table tbody tr:nth-child(odd)>td{background:#fff}') && cssSource.includes('.closing-table tbody tr:nth-child(even)>td{background:#f2f4f7}'), 'Closing rows must alternate only white and light grey at cell level.');
+      click(w, '[data-action="closing-open-officer"][data-id="' + third.id + '"]');
+      const statement = d.querySelector('#page-content');
+      expect(statement.textContent.includes('تكلفة الفرد') && statement.textContent.includes('60 ج'), 'Officer detail must show the cost of each lunch line for that individual.');
     });
     check('Officer settings are collapsed and their roster has a scroll limit', async () => {
       click(w, '[data-page="settings"]');

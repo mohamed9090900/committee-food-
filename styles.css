@@ -346,3 +346,7 @@
 .closing-table tbody td:not(:first-child),.closing-table tfoot th:not(:first-child){text-align:center;white-space:nowrap}
 .closing-table tbody tr:nth-child(even){background:#fafbfd}
 .closing-table tfoot th{background:#edf1f6;font-weight:800}
+
+/* v2.4.8: Excel-style alternating rows for the committee closing ledger */
+.closing-table tbody tr:nth-child(odd)>td{background:#fff}
+.closing-table tbody tr:nth-child(even)>td{background:#f2f4f7}
