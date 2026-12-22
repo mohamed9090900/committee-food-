@@ -384,7 +384,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(d.querySelector('[data-page="closing"]'), 'The committee closing page must be available in the navigation.');
       expect(content.textContent.includes('إجمالي كل صنف'), 'The report must retain meal item quantities.');
     });
-    check('Committee closing supports manual officers, automatic incoming endorsements and daily statements', async () => {
+    check('Committee closing uses Excel-style breakfast-dinner and lunch columns with automatic incoming endorsements', async () => {
       let c = active(state(w), rt.cId);
       const first = c.officers[0], second = c.officers[1], date = d.querySelector('#global-date').value;
       expect(first && second && first.id !== second.id, 'Two officers are required for this test.');
@@ -413,8 +413,8 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       manualSelect.value = second.id;
       await submit(w, '#closing-add-officer');
       let secondRow = d.querySelector('.closing-table [data-id="' + second.id + '"]')?.closest('tr');
-      expect(secondRow && secondRow.textContent.includes('مضاف يدويًا'), 'A database officer manually added must appear in closing.');
-      expect(secondRow.children[1].textContent.includes('110') && secondRow.children[4].textContent.includes('110'), 'Manual officer consumption must show before any endorsement.');
+      expect(secondRow && !secondRow.textContent.includes('مضاف يدويًا') && d.querySelectorAll('.closing-table thead th').length === 6, 'The closing ledger must not show a manual status column and must use six Excel-style columns.');
+      expect(secondRow.children[1].textContent.includes('70') && secondRow.children[2].textContent.includes('40'), 'The ledger must separate breakfast plus dinner from lunch.');
       click(w, '[data-page="cash"]');
       const addCash = async (officer, amount, description) => {
         fill(w, '#cash-movement-add [name="description"]', description);
@@ -434,10 +434,10 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       click(w, '[data-page="closing"]');
       const firstRow = d.querySelector('.closing-table [data-id="' + first.id + '"]')?.closest('tr');
       secondRow = d.querySelector('.closing-table [data-id="' + second.id + '"]')?.closest('tr');
-      expect(firstRow && firstRow.textContent.includes('من الوارد'), 'An incoming endorsement must add an officer automatically to closing.');
-      expect(firstRow.children[1].textContent.includes('175') && firstRow.children[2].textContent.includes('100') && firstRow.children[4].textContent.includes('75'), 'First officer must show 175 consumption, 100 endorsement and 75 due.');
-      expect(secondRow && secondRow.textContent.includes('من الوارد'), 'A manually added officer must automatically link to later incoming credit.');
-      expect(secondRow.children[1].textContent.includes('110') && secondRow.children[2].textContent.includes('150') && secondRow.children[3].textContent.includes('40') && secondRow.children[4].textContent.includes('0'), 'Second officer must show 40 remaining from 150 endorsement against 110 consumption.');
+      expect(firstRow && !firstRow.textContent.includes('من الوارد'), 'An incoming endorsement must add an officer automatically without a status label.');
+      expect(firstRow.children[1].textContent.includes('95') && firstRow.children[2].textContent.includes('80') && firstRow.children[3].textContent.includes('100') && firstRow.children[5].textContent.includes('75'), 'First officer must show 95 breakfast-dinner, 80 lunch, 100 endorsement and 75 due.');
+      expect(secondRow && !secondRow.textContent.includes('مضاف يدويًا'), 'A manually added officer must not show a manual status label.');
+      expect(secondRow.children[1].textContent.includes('70') && secondRow.children[2].textContent.includes('40') && secondRow.children[3].textContent.includes('150') && secondRow.children[4].textContent.includes('40') && secondRow.children[5].textContent.includes('0'), 'Second officer must show 70 breakfast-dinner, 40 lunch and 40 remaining from 150 endorsement.');
       click(w, '[data-action="closing-open-officer"][data-id="' + first.id + '"]');
       const statement = d.querySelector('#page-content');
       expect(statement.textContent.includes('ملخص يومي') && statement.textContent.includes('تفاصيل الوجبات'), 'Clicking an officer name must open daily and item-level statement details.');
@@ -449,7 +449,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       await submit(w, '#cash-movement-edit');
       click(w, '[data-page="closing"]');
       const editedRow = d.querySelector('.closing-table [data-id="' + first.id + '"]')?.closest('tr');
-      expect(editedRow && editedRow.children[2].textContent.includes('120') && editedRow.children[4].textContent.includes('55'), 'Editing an incoming endorsement must immediately update the closing balance.');
+      expect(editedRow && editedRow.children[3].textContent.includes('120') && editedRow.children[5].textContent.includes('55'), 'Editing an incoming endorsement must immediately update the closing balance.');
       c = active(state(w), rt.cId);
       expect(c.closingOfficerIds.includes(second.id), 'Manual closing membership must persist in committee data.');
       expect(c.cashMovements.find(x => x.id === firstMovement.id).amount === 120, 'Edited endorsement amount must persist.');
