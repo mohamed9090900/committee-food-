@@ -338,3 +338,11 @@
  .closing-totals,.closing-balance-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
  .closing-table{min-width:670px}
 }
+
+/* v2.4.7: spreadsheet-style closing ledger */
+.closing-table{border-collapse:collapse;width:100%;min-width:620px}
+.closing-table th,.closing-table td{border:1px solid var(--line);padding:12px 10px;vertical-align:middle}
+.closing-table thead th{background:#f2f5f9;text-align:center;white-space:nowrap}
+.closing-table tbody td:not(:first-child),.closing-table tfoot th:not(:first-child){text-align:center;white-space:nowrap}
+.closing-table tbody tr:nth-child(even){background:#fafbfd}
+.closing-table tfoot th{background:#edf1f6;font-weight:800}
