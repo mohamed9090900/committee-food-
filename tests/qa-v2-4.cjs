@@ -104,6 +104,10 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(saved.every(x => x.isTemporaryItem !== true), 'Catalog lines must not be marked temporary.');
       const savedOfficerList = d.querySelector('.officer-stacked-list');
       expect(savedOfficerList && savedOfficerList.children.length === 2, 'Saved breakfast officers must render one per line.');
+      const breakfastGroup = w.groupBreakfastOrders(saved)[0];
+      expect(breakfastGroup && breakfastGroup.perOfficerTotal === 2.5 && breakfastGroup.lines[0].perOfficer === 2.5, 'A 5 EGP breakfast shared by two officers must show 2.5 EGP per officer.');
+      expect(w.officerEntryAmount(saved[0], new Map([[saved[0].batchId, 2]]), c.items) === 2.5, 'The breakfast account must charge the officer only 2.5 EGP.');
+      expect(savedOfficerList.closest('tr')?.textContent.includes('2.5'), 'The saved breakfast row must display the 2.5 EGP individual share.');
       expect(cssSource.includes('.officer-stacked-list{display:flex;flex-direction:column'), 'Saved participant lists must use vertical layout.');
     });
     check('Breakfast invoices can be edited while preserving the same officers and entry IDs', async () => {
@@ -171,6 +175,10 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(saved.length === 2 && saved.every(x => x.isTemporaryItem === true && x.lineTotal === 20), 'Dinner temporary item should be saved with correct price.');
       const dinnerOfficerList = d.querySelector('.officer-stacked-list');
       expect(dinnerOfficerList && dinnerOfficerList.children.length === 2, 'Saved dinner officers must render one per line.');
+      const dinnerGroup = w.groupBreakfastOrders(saved)[0];
+      expect(dinnerGroup && dinnerGroup.perOfficerTotal === 10 && dinnerGroup.lines[0].perOfficer === 10, 'A 20 EGP dinner shared by two officers must show 10 EGP per officer.');
+      expect(w.officerEntryAmount(saved[0], new Map([[saved[0].batchId, 2]]), c.items) === 10, 'The dinner account must charge the officer only 10 EGP.');
+      expect(dinnerOfficerList.closest('tr')?.textContent.includes('10'), 'The saved dinner row must display the 10 EGP individual share.');
       expect(!c.items.some(x => x.name === 'صنف اختبار عشاء'), 'Dinner temporary item must not be added to catalog.');
       const order = saved[0].orderId;
       click(w, '[data-action="edit-meal-order"][data-meal="dinner"][data-id="' + order + '"]');
@@ -200,6 +208,10 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(saved.every(x => x.totalQty === 0.25 && x.lineTotal === 50 && x.unitPrice === 200), 'Lunch group total must be retained on each officer row.');
       const savedLunch = d.querySelector('.officer-stacked-list');
       expect(savedLunch && savedLunch.children.length === 2, 'Saved lunch officers must render one per line.');
+      const lunchGroup = w.groupLunchMeals(saved)[0];
+      expect(lunchGroup && lunchGroup.perOfficerTotal === 25 && lunchGroup.components[0].perOfficer === 25, 'A 50 EGP lunch shared by two officers must show 25 EGP per officer.');
+      expect(w.officerEntryAmount(saved[0], new Map([[saved[0].batchId, 2]]), c.items) === 25, 'The lunch account must charge the officer only 25 EGP.');
+      expect(savedLunch.closest('tr')?.textContent.includes('25'), 'The saved lunch row must display the 25 EGP individual share.');
       expect(d.querySelector('.lunch-workflow')?.textContent.includes('نصيب الضابط'), 'Lunch draft must show the individual share before saving.');
       expect(!c.items.some(x => x.name === 'مكون اختبار غداء'), 'Lunch temporary component must not enter catalog.');
     });
