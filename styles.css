@@ -350,3 +350,7 @@
 /* v2.4.8: Excel-style alternating rows for the committee closing ledger */
 .closing-table tbody tr:nth-child(odd)>td{background:#fff}
 .closing-table tbody tr:nth-child(even)>td{background:#f2f4f7}
+
+/* v2.4.9: list each participant on a separate line in saved meal summaries */
+.officer-stacked-list{display:flex;flex-direction:column;align-items:flex-start;gap:4px;white-space:normal;line-height:1.5}
+.officer-stacked-list span{display:block}
