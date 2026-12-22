@@ -43,7 +43,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
   const rt = createRuntime(), w = rt.w, d = w.document;
   try {
     await waitFor(() => d.querySelector('.meal-tabs-simple'), 'first app render');
-    check('The 2.4.8 interface loads without replacing existing data', () => {
+    check('The 2.4.9 interface loads without replacing existing data', () => {
       const current = active(state(w), rt.cId);
       expect(current, 'Active committee must remain present.');
       expect(rt.originalIds.every(id => Object.values(current.days).flatMap(x => Object.values(x.meals || {}).flatMap(m => (m.entries || []).map(e => e.id))).includes(id)), 'Existing meal records must remain untouched.');
@@ -102,6 +102,9 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(saved.length === 2, 'The shared meal must create one line per selected officer.');
       expect(saved.every(x => x.totalQty === 0.05 && x.lineTotal === 5 && x.unitPrice === 100), 'Per-officer rows must retain the full group quantity and total.');
       expect(saved.every(x => x.isTemporaryItem !== true), 'Catalog lines must not be marked temporary.');
+      const savedOfficerList = d.querySelector('.officer-stacked-list');
+      expect(savedOfficerList && savedOfficerList.children.length === 2, 'Saved breakfast officers must render one per line.');
+      expect(cssSource.includes('.officer-stacked-list{display:flex;flex-direction:column'), 'Saved participant lists must use vertical layout.');
     });
     check('Breakfast invoices can be edited while preserving the same officers and entry IDs', async () => {
       const before = active(state(w), rt.cId), date = d.querySelector('#global-date').value;
@@ -166,6 +169,8 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       await sleep(100);
       let c = active(state(w), rt.cId); const date = d.querySelector('#global-date').value, saved = entries(c, date, 'dinner').filter(x => x.name === 'صنف اختبار عشاء');
       expect(saved.length === 2 && saved.every(x => x.isTemporaryItem === true && x.lineTotal === 20), 'Dinner temporary item should be saved with correct price.');
+      const dinnerOfficerList = d.querySelector('.officer-stacked-list');
+      expect(dinnerOfficerList && dinnerOfficerList.children.length === 2, 'Saved dinner officers must render one per line.');
       expect(!c.items.some(x => x.name === 'صنف اختبار عشاء'), 'Dinner temporary item must not be added to catalog.');
       const order = saved[0].orderId;
       click(w, '[data-action="edit-meal-order"][data-meal="dinner"][data-id="' + order + '"]');
@@ -193,6 +198,9 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const c = active(state(w), rt.cId), date = d.querySelector('#global-date').value, saved = entries(c, date, 'lunch').filter(x => x.name === 'مكون اختبار غداء');
       expect(saved.length === 2 && saved.every(x => x.isTemporaryItem === true && x.itemId === ''), 'Lunch temporary component must be saved for each selected officer.');
       expect(saved.every(x => x.totalQty === 0.25 && x.lineTotal === 50 && x.unitPrice === 200), 'Lunch group total must be retained on each officer row.');
+      const savedLunch = d.querySelector('.officer-stacked-list');
+      expect(savedLunch && savedLunch.children.length === 2, 'Saved lunch officers must render one per line.');
+      expect(d.querySelector('.lunch-workflow')?.textContent.includes('نصيب الضابط'), 'Lunch draft must show the individual share before saving.');
       expect(!c.items.some(x => x.name === 'مكون اختبار غداء'), 'Lunch temporary component must not enter catalog.');
     });
     check('Temporary records survive reload and pass the app data loader', async () => {
