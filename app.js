@@ -117,7 +117,7 @@ function groupBreakfastOrders(entries){
  entries.forEach(e=>{
   const key=e.orderId||e.batchId||e.id;let g=groups.get(key);
   if(!g){g={id:key,officers:new Set(),officerDetails:new Map(),officerIds:new Set(),lines:new Map(),total:0};groups.set(key,g);}
-  g.officers.add(e.officerName||officerName(e.officerId));g.officerIds.add(e.officerId);
+  g.officers.add(e.officerName||officerName(e.officerId));g.officerDetails.set(e.officerId,e.officerName||officerName(e.officerId));g.officerIds.add(e.officerId);
   const lineKey=e.batchId||e.itemId||e.id;
   if(!g.lines.has(lineKey)){
    const line={name:e.name,qty:n(e.totalQty)||n(e.qty),unit:e.unit,total:n(e.lineTotal)||n(e.qty)*n(e.unitPrice)};
