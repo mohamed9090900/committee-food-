@@ -21,7 +21,7 @@ const NEW_FOOD_UNITS=["ملليلتر","رغيف","فنجان","وجبة","با�
 function roundQuantity(v){return Math.round((n(v)+Number.EPSILON)*1000)/1000}
 function ceilWhole(v){return Math.max(0,Math.ceil(n(v)-1e-9))}
 function fixedQuantityButtons(unit){
- const u=norm(unit),kg=u.includes('كيلو')||u==='كجم'||u==='kg',liter=u.includes('لتر')||u==='l',gram=u==='جرام'||u==='جم'||u==='g',ml=u.includes('ملليلتر')||u.includes('مليلتر')||u==='مل'||u==='ml';
+ const u=norm(unit),kg=u.includes('كيلو')||u==='كجم'||u==='kg',liter=u==='لتر'||u==='l'||u==='liter'||u==='litre',gram=u==='جرام'||u==='جم'||u==='g',ml=u.includes('ملليلتر')||u.includes('مليلتر')||u==='مل'||u==='ml';
  if(kg)return [{label:'100 جم',value:.1},{label:'200 جم',value:.2},{label:'¼',value:.25},{label:'½',value:.5},{label:'¾',value:.75},{label:'1',value:1}];
  if(liter)return [{label:'100 مل',value:.1},{label:'200 مل',value:.2},{label:'¼',value:.25},{label:'½',value:.5},{label:'¾',value:.75},{label:'1',value:1}];
  if(gram||ml)return [100,200,250,500,750,1000].map(value=>({label:String(value),value}));
