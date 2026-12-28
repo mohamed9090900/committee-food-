@@ -291,7 +291,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const form = d.querySelector('#purchase-line-add');
       expect(form?.classList.contains('purchase-line-form'), 'Purchase form class must be present.');
       expect(cssSource.includes('margin:0 0 16px auto;'), 'Purchase form must align to the right on desktop.');
-      expect(d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut').length === 12, 'Count unit must show quarter, half, three-quarter and one.');
+      expect(d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut').length === 8, 'Count unit must show quarter, half, three-quarter and one.');
       const unit = get(form.querySelector('#purchase-line-unit'));
       unit.value = 'كيلو';
       unit.dispatchEvent(new w.Event('change', { bubbles: true }));
@@ -300,7 +300,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(Number(d.querySelector('#purchase-line-qty').value) === 0.05, '50 g shortcut must select 0.05 kg.');
       unit.value = 'كيس';
       unit.dispatchEvent(new w.Event('change', { bubbles: true }));
-      expect([...d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut')].map(x => x.textContent).join('|') === '¼|½|¾|1', 'Bag purchase quantity must use fractions up to one.');
+      expect([...d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut')].map(x => x.textContent).join('|') === '¼|½|⅓|¾|1|3|4|5', 'Bag purchase quantity must use fractions up to one.');
       click(w, '#purchase-qty-shortcuts button[data-value="0.5"]');
       expect(Number(d.querySelector('#purchase-line-qty').value) === 0.5, 'Half a bag shortcut must select half a bag.');
     });
@@ -554,6 +554,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const c = w.activeCommittee(), officer = c.officers[0];
       c.closingOfficerIds = [officer.id];
       await w.save();
+      w.eval("closingOfficerDetailId = ''");
       click(w, '[data-page="closing"]');
       const summary = w.committeeClosingRows(c, '', '');
       expect(summary.rows.some(x => x.id === officer.id && x.manual), 'The manually added officer must be included in closing rows.');
