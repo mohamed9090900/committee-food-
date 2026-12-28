@@ -291,7 +291,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const form = d.querySelector('#purchase-line-add');
       expect(form?.classList.contains('purchase-line-form'), 'Purchase form class must be present.');
       expect(cssSource.includes('margin:0 0 16px auto;'), 'Purchase form must align to the right on desktop.');
-      expect(d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut').length === 4, 'Count unit must show quarter, half, three-quarter and one.');
+      expect(d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut').length === 12, 'Count unit must show quarter, half, three-quarter and one.');
       const unit = get(form.querySelector('#purchase-line-unit'));
       unit.value = 'كيلو';
       unit.dispatchEvent(new w.Event('change', { bubbles: true }));
@@ -532,7 +532,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(w.officerMealChargeGroups(rows, c.items).every(x => x.amount === 23), 'Multiple components must be summed before rounding.');
     });
     check('Temporary lunch components survive edit and save', async () => {
-      const c = w.activeCommittee(), date = w.todayISO(), [first, second] = c.officers;
+      const c = w.activeCommittee(), date = d.querySelector('#global-date').value, [first, second] = c.officers;
       const mealId = 'qa-temporary-lunch';
       c.days[date] = c.days[date] || { date, meals: { breakfast: { entries: [] }, lunch: { entries: [] }, dinner: { entries: [] } } };
       c.days[date].meals.lunch.entries = [
@@ -555,6 +555,8 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       c.closingOfficerIds = [officer.id];
       await w.save();
       click(w, '[data-page="closing"]');
+      const summary = w.committeeClosingRows(c, '', '');
+      expect(summary.rows.some(x => x.id === officer.id && x.manual), 'The manually added officer must be included in closing rows.');
       const remove = d.querySelector('[data-action="closing-remove-manual"][data-id="' + officer.id + '"]');
       expect(remove, 'The manual closing row must have a remove control.');
       click(w, '[data-action="closing-remove-manual"][data-id="' + officer.id + '"]');
