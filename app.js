@@ -25,7 +25,7 @@ function fixedQuantityButtons(unit){
  if(kg)return [{label:'100 جم',value:.1},{label:'200 جم',value:.2},{label:'¼',value:.25},{label:'½',value:.5},{label:'¾',value:.75},{label:'1',value:1}];
  if(liter)return [{label:'100 مل',value:.1},{label:'200 مل',value:.2},{label:'¼',value:.25},{label:'½',value:.5},{label:'¾',value:.75},{label:'1',value:1}];
  if(gram||ml)return [100,200,250,500,750,1000].map(value=>({label:String(value),value}));
- if(u.includes('سندوتش')||u.includes('ساندوتش')||u==='قطعة')return [{label:'½',value:.5},{label:'1',value:1}];
+ if(u.includes('سندوتش')||u.includes('ساندوتش')||u==='قطعه')return [{label:'½',value:.5},{label:'1',value:1}];
  return [{label:'1',value:1}];
 }
 function quantityShortcutsMarkup(c,u,target,mode='add'){const rows=fixedQuantityButtons(u);return '<div class="quantity-shortcuts" data-quantity-unit="'+esc(u)+'" dir="rtl">'+rows.map(x=>'<button type="button" class="quantity-shortcut" data-action="quantity-shortcut" data-mode="'+esc(mode)+'" data-target="'+esc(target)+'" data-value="'+esc(x.value)+'" title="'+(mode==='set'?'تحديد':'إضافة')+' '+esc(x.label)+'">'+esc(x.label)+'</button>').join('')+'</div>'}
