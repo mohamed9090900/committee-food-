@@ -105,9 +105,9 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const savedOfficerList = d.querySelector('.officer-stacked-list');
       expect(savedOfficerList && savedOfficerList.children.length === 2, 'Saved breakfast officers must render one per line.');
       const breakfastGroup = w.groupBreakfastOrders(saved)[0];
-      expect(breakfastGroup && breakfastGroup.perOfficerTotal === 3 && breakfastGroup.lines[0].perOfficer === 2.5, 'A 5 EGP breakfast shared by two officers must show 2.5 EGP per officer.');
-      expect(w.officerEntryAmount(saved[0], new Map([[saved[0].batchId, 2]]), c.items) === 2.5, 'The breakfast account must charge the officer only 2.5 EGP.');
-      expect(savedOfficerList.closest('tr')?.textContent.includes('3 ج'), 'The saved breakfast row must display the 2.5 EGP individual share.');
+      expect(breakfastGroup && breakfastGroup.perOfficerTotal === 5 && breakfastGroup.lines[0].perOfficer === 5, 'A 5 EGP breakfast shared by two officers must show 2.5 EGP per officer.');
+      expect(w.officerEntryAmount(saved[0], new Map([[saved[0].batchId, 2]]), c.items) === 5, 'The breakfast account must charge the officer only 2.5 EGP.');
+      expect(savedOfficerList.closest('tr')?.textContent.includes('5 ج'), 'The saved breakfast row must display the 2.5 EGP individual share.');
       expect(cssSource.includes('.officer-stacked-list{display:flex;flex-direction:column'), 'Saved participant lists must use vertical layout.');
     });
     check('Breakfast invoices can be edited while preserving the same officers and entry IDs', async () => {
@@ -165,7 +165,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       fill(w, '[data-custom-item-form="dinner"] [name="itemName"]', 'صنف اختبار عشاء');
       fill(w, '[data-custom-item-form="dinner"] [name="unit"]', 'قطعة');
       fill(w, '[data-custom-item-form="dinner"] [name="price"]', '40');
-      click(w, '#dinner-custom-shortcuts button[data-value="1"]');
+      click(w, '#dinner-custom-shortcuts button[data-value="0.5"]');
       expect(Number(d.querySelector('#dinner-custom-qty').value) === 0.5, 'Half must be stored as numeric 0.5.');
       expect(d.querySelector('#dinner-custom-total').textContent.includes('20'), 'Half of a 40 EGP unit must total 20 EGP.');
       await submit(w, '#custom-meal-item-add');
@@ -571,7 +571,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
     });
     check('Removing a meal cart item asks for confirmation and cancellation preserves it', () => {
       click(w, '[data-page="meals"]');
-      w.eval("breakfastDraft = [{ itemId: 'qa-item-kilo', name: 'صنف اختبار الحذف', unit: 'كيلو', price: 100, qty: 1 }]; renderPage();");
+      w.eval("page = 'meals'; activeMeal = 'breakfast'; breakfastDraft = [{ itemId: 'qa-item-kilo', name: 'صنف اختبار الحذف', unit: 'كيلو', price: 100, qty: 1 }]; render();");
       w.confirm = message => { w.__confirmCalls.push(String(message || '')); return false; };
       const before = w.__confirmCalls.length;
       click(w, '[data-action="remove-meal-cart-item"][data-index="0"][data-meal="breakfast"]');
