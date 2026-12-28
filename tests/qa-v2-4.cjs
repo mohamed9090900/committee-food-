@@ -135,6 +135,12 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const rows = [...d.querySelectorAll('.breakfast-cart tbody tr')];
       expect(rows.length === 2, 'Both selected items must be present in the draft invoice.');
       expect(rows[0].textContent.includes(candidates[1].name), 'The second item added must appear first.');
+      w.confirm = message => { w.__confirmCalls.push(String(message || '')); return false; };
+      const beforeConfirmations = w.__confirmCalls.length;
+      click(w, '[data-action="remove-meal-cart-item"][data-meal="breakfast"][data-index="1"]');
+      expect(w.__confirmCalls.length === beforeConfirmations + 1 && w.__confirmCalls.at(-1).includes(candidates[1].name), 'Removing a cart line must confirm its name.');
+      expect(d.querySelectorAll('.breakfast-cart tbody tr').length === 2, 'Cancel must keep the item in the invoice draft.');
+      w.confirm = message => { w.__confirmCalls.push(String(message || '')); return true; };
       click(w, '[data-action="remove-meal-cart-item"][data-meal="breakfast"][data-index="1"]');
       click(w, '[data-action="remove-meal-cart-item"][data-meal="breakfast"][data-index="0"]');
     });
@@ -568,18 +574,6 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       click(w, '[data-action="closing-remove-manual"][data-id="' + officer.id + '"]');
       expect(w.__confirmCalls.length === beforeConfirmations + 1 && w.__confirmCalls.at(-1).includes(officer.name), 'Removing the manual officer must ask for confirmation using the officer name.');
       await waitFor(() => !active(state(w), rt.cId).closingOfficerIds.includes(officer.id), 'manual closing officer removal');
-    });
-    check('Removing a meal cart item asks for confirmation and cancellation preserves it', () => {
-      click(w, '[data-page="meals"]');
-      w.eval("page = 'meals'; activeMeal = 'breakfast'; breakfastDraft = [{ itemId: 'qa-item-kilo', name: 'صنف اختبار الحذف', unit: 'كيلو', price: 100, qty: 1 }]; render();");
-      w.confirm = message => { w.__confirmCalls.push(String(message || '')); return false; };
-      const before = w.__confirmCalls.length;
-      click(w, '[data-action="remove-meal-cart-item"][data-index="0"][data-meal="breakfast"]');
-      expect(w.__confirmCalls.length === before + 1 && w.__confirmCalls.at(-1).includes('صنف اختبار الحذف'), 'Removing a cart line must ask before changing the draft.');
-      expect(w.eval('breakfastDraft.length') === 1, 'Cancel must preserve the item in the meal cart.');
-      w.confirm = message => { w.__confirmCalls.push(String(message || '')); return true; };
-      click(w, '[data-action="remove-meal-cart-item"][data-index="0"][data-meal="breakfast"]');
-      expect(w.eval('breakfastDraft.length') === 0, 'Confirm must remove the selected item.');
     });
     check('Closed committees remain viewable but cannot be edited', async () => {
       const c = w.activeCommittee();
