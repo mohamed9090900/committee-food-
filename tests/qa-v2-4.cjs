@@ -297,7 +297,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const unit = get(form.querySelector('#purchase-line-unit'));
       unit.value = 'كيلو';
       unit.dispatchEvent(new w.Event('change', { bubbles: true }));
-      expect(d.querySelector('#purchase-qty-shortcuts').textContent.includes('100 جم'), 'Kilogram must show the 50 g shortcut.');
+      expect(d.querySelector('#purchase-qty-shortcuts').textContent.includes('100 جم'), 'Kilogram must show the 100 g shortcut.');
       click(w, '#purchase-qty-shortcuts button[data-value="0.1"]');
       expect(Number(d.querySelector('#purchase-line-qty').value) === 0.1, '100 g shortcut must select 0.1 kg.');
       unit.value = 'كيس';
