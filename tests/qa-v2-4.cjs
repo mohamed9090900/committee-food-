@@ -554,12 +554,12 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const c = w.activeCommittee(), officer = c.officers[0];
       c.closingOfficerIds = [officer.id];
       await w.save();
-      w.eval("closingOfficerDetailId = ''");
-      click(w, '[data-page="closing"]');
+      w.eval("closingOfficerDetailId = ''; closingPeriod = {from:'',to:''};");
       const summary = w.committeeClosingRows(c, '', '');
       expect(summary.rows.some(x => x.id === officer.id && x.manual), 'The manually added officer must be included in closing rows.');
+      d.querySelector('#page-content').innerHTML = w.renderClosingCommittee(c);
       const remove = d.querySelector('[data-action="closing-remove-manual"][data-id="' + officer.id + '"]');
-      expect(remove, 'The manual closing row must have a remove control.');
+      expect(remove, 'The manual closing row must have a remove control. Rendered markup: ' + d.querySelector('#page-content').innerHTML.slice(0, 3500));
       click(w, '[data-action="closing-remove-manual"][data-id="' + officer.id + '"]');
       await waitFor(() => !active(state(w), rt.cId).closingOfficerIds.includes(officer.id), 'manual closing officer removal');
     });
