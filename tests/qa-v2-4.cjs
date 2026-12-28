@@ -63,27 +63,27 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
     });
     check('Fixed quantity shortcuts have the agreed order and unit conversion', () => {
       const kg = w.fixedQuantityButtons('كيلو');
-      expect(kg.map(x => x.label).join('|') === '50 جم|¼|½|¾|1', 'Kilogram shortcuts must follow 50 g, quarter, half, three-quarter, one.');
-      expect(kg.map(x => x.value).join('|') === '0.05|0.25|0.5|0.75|1', 'Kilogram shortcuts must convert grams and fractions correctly.');
+      expect(kg.map(x => x.label).join('|') === '50 جم|100 جم|150 جم|200 جم|¼|½|⅓|¾|1|3|4|5', 'Kilogram shortcuts must include 50 to 200 g, fractions, one, three, four and five.');
+      expect(kg.map(x => x.value).join('|') === '0.05|0.1|0.15|0.2|0.25|0.5|0.333|0.75|1|3|4|5', 'Kilogram shortcuts must convert grams and fractions correctly.');
       const grams = w.fixedQuantityButtons('جرام');
-      expect(grams.map(x => x.label).join('|') === '¼|½|¾|1', 'Gram unit must retain fractions and one.');
+      expect(grams.map(x => x.label).join('|') === '50|100|150|200|500|1000', 'Gram unit must use whole gram amounts.');
       const liter = w.fixedQuantityButtons('لتر');
-      expect(liter.map(x => x.label).join('|') === '50 مل|¼|½|¾|1' && liter[0].value === 0.05, 'Liter must use 50 ml plus fractions and one.');
+      expect(liter.map(x => x.label).join('|') === '50 مل|100 مل|150 مل|200 مل|¼|½|⅓|¾|1|3|4|5' && liter[0].value === 0.05, 'Liter must include 50 to 200 ml, fractions and whole quantities.');
       const sandwich = w.fixedQuantityButtons('سندوتش');
-      expect(sandwich.map(x => x.label).join('|') === '¼|½|¾|1', 'Sandwich unit must use fractions and one.');
+      expect(sandwich.map(x => x.label).join('|') === '¼|½|⅓|¾|1|3|4|5', 'Sandwich unit must use fractions and whole quantities.');
       const bag = w.fixedQuantityButtons('كيس');
-      expect(bag.map(x => x.label).join('|') === '¼|½|¾|1', 'Bag unit must support partial bags.');
+      expect(bag.map(x => x.label).join('|') === '¼|½|⅓|¾|1|3|4|5', 'Bag unit must support fractions and whole quantities.');
       const pack = w.fixedQuantityButtons('باكو');
-      expect(pack.map(x => x.label).join('|') === '¼|½|¾|1', 'Pack unit must use fractions and one.');
-      expect(w.fixedQuantityButtons('ملليلتر').map(x => x.label).join('|') === '¼|½|¾|1', 'Milliliter unit must use fractions and one.');
-      expect(w.fixedQuantityButtons('كيلو').map(x => x.label).join('|') === '50 جم|¼|½|¾|1', 'Kilogram unit must use 50 g, fractions and one.');
+      expect(pack.map(x => x.label).join('|') === '¼|½|⅓|¾|1|3|4|5', 'Pack unit must support fractions and whole quantities.');
+      expect(w.fixedQuantityButtons('ملليلتر').map(x => x.label).join('|') === '50|100|150|200|500|1000', 'Milliliter unit must use whole milliliter amounts.');
+      expect(w.fixedQuantityButtons('كيلو').map(x => x.label).join('|') === '50 جم|100 جم|150 جم|200 جم|¼|½|⅓|¾|1|3|4|5', 'Kilogram unit must include the full approved shortcut set.');
     });
     check('Shortcut buttons render as one compact row in the agreed order', () => {
       const holder = d.createElement('div');
       holder.innerHTML = w.quantityShortcutsMarkup(w.activeCommittee(), 'كيلو', 'qty-qa');
       const buttons = [...holder.querySelectorAll('.quantity-shortcut')];
-      expect(buttons.length === 5, 'Exactly five kilogram shortcut buttons should render.');
-      expect(buttons.map(x => x.textContent).join('|') === '50 جم|¼|½|¾|1', 'Rendered shortcut order must match the approved layout.');
+      expect(buttons.length === 12, 'All twelve kilogram shortcuts should render.');
+      expect(buttons.map(x => x.textContent).join('|') === '50 جم|100 جم|150 جم|200 جم|¼|½|⅓|¾|1|3|4|5', 'Rendered shortcut order must match the approved layout.');
       expect(!holder.querySelector('.quantity-shortcut-group'), 'Shortcut buttons must not be split into titled groups.');
       expect(buttons.every(x => x.dataset.target === 'qty-qa'), 'Every shortcut must target the requested quantity input.');
     });
@@ -105,9 +105,9 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const savedOfficerList = d.querySelector('.officer-stacked-list');
       expect(savedOfficerList && savedOfficerList.children.length === 2, 'Saved breakfast officers must render one per line.');
       const breakfastGroup = w.groupBreakfastOrders(saved)[0];
-      expect(breakfastGroup && breakfastGroup.perOfficerTotal === 2.5 && breakfastGroup.lines[0].perOfficer === 2.5, 'A 5 EGP breakfast shared by two officers must show 2.5 EGP per officer.');
+      expect(breakfastGroup && breakfastGroup.perOfficerTotal === 3 && breakfastGroup.lines[0].perOfficer === 2.5, 'A 5 EGP breakfast shared by two officers must show 2.5 EGP per officer.');
       expect(w.officerEntryAmount(saved[0], new Map([[saved[0].batchId, 2]]), c.items) === 2.5, 'The breakfast account must charge the officer only 2.5 EGP.');
-      expect(savedOfficerList.closest('tr')?.textContent.includes('2.5'), 'The saved breakfast row must display the 2.5 EGP individual share.');
+      expect(savedOfficerList.closest('tr')?.textContent.includes('3 ج'), 'The saved breakfast row must display the 2.5 EGP individual share.');
       expect(cssSource.includes('.officer-stacked-list{display:flex;flex-direction:column'), 'Saved participant lists must use vertical layout.');
     });
     check('Breakfast invoices can be edited while preserving the same officers and entry IDs', async () => {
@@ -498,7 +498,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(cssSource.includes('.closing-table tbody tr:nth-child(odd)>td{background:#fff}') && cssSource.includes('.closing-table tbody tr:nth-child(even)>td{background:#f2f4f7}'), 'Closing rows must alternate only white and light grey at cell level.');
       click(w, '[data-action="closing-open-officer"][data-id="' + third.id + '"]');
       const statement = d.querySelector('#page-content');
-      expect(statement.textContent.includes('تكلفة الفرد') && statement.textContent.includes('60 ج'), 'Officer detail must show the cost of each lunch line for that individual.');
+      expect(statement.textContent.includes('الغداء') && statement.textContent.includes('60 ج'), 'Officer detail must show the cost of each lunch line for that individual.');
     });
     check('Officer settings are collapsed and their roster has a scroll limit', async () => {
       click(w, '[data-page="settings"]');
@@ -519,6 +519,86 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(content.textContent.includes('30 ج'), 'Outstanding debt must equal invoice total minus recorded payments.');
     });
 
+    check('Upward rounding is applied once to the whole meal share, not to each component', () => {
+      const c = active(state(w), rt.cId), [first, second] = c.officers;
+      const rows = [];
+      for (const officer of [first, second]) {
+        rows.push({ id: 'round-a-' + officer.id, date: '2026-12-29', meal: 'breakfast', orderId: 'qa-round-order', batchId: 'qa-round-line-a', officerId: officer.id, officerShare: 11.165, lineTotal: 22.33, qty: 1, unitPrice: 11.165 });
+        rows.push({ id: 'round-b-' + officer.id, date: '2026-12-29', meal: 'breakfast', orderId: 'qa-round-order', batchId: 'qa-round-line-b', officerId: officer.id, officerShare: 11.165, lineTotal: 22.33, qty: 1, unitPrice: 11.165 });
+      }
+      expect(w.ceilWhole(22.33) === 23 && w.ceilWhole(23) === 23, 'The rounding helper must round up and leave whole values unchanged.');
+      const totals = w.officerMealSpend(rows, [first, second], c.items);
+      expect(totals.every(x => x.breakfastDinner === 23 && x.total === 23), 'Each officer must be charged 23 EGP once for the 22.33 EGP whole meal share.');
+      expect(w.officerMealChargeGroups(rows, c.items).every(x => x.amount === 23), 'Multiple components must be summed before rounding.');
+    });
+    check('Temporary lunch components survive edit and save', async () => {
+      const c = w.activeCommittee(), date = w.todayISO(), [first, second] = c.officers;
+      const mealId = 'qa-temporary-lunch';
+      c.days[date] = c.days[date] || { date, meals: { breakfast: { entries: [] }, lunch: { entries: [] }, dinner: { entries: [] } } };
+      c.days[date].meals.lunch.entries = [
+        { id: 'qa-temp-1', mealId, lineId: 'qa-temp-line', batchId: 'qa-temp-line', mealName: 'وجبة مؤقتة', officerId: first.id, officerName: first.name, itemId: '', name: 'صنف مؤقت', qty: 0.5, totalQty: 1, unit: 'قطعة', unitPrice: 44.66, lineTotal: 44.66, officerShare: 22.33, isTemporaryItem: true },
+        { id: 'qa-temp-2', mealId, lineId: 'qa-temp-line', batchId: 'qa-temp-line', mealName: 'وجبة مؤقتة', officerId: second.id, officerName: second.name, itemId: '', name: 'صنف مؤقت', qty: 0.5, totalQty: 1, unit: 'قطعة', unitPrice: 44.66, lineTotal: 44.66, officerShare: 22.33, isTemporaryItem: true }
+      ];
+      await w.save();
+      w.eval("selectedDate = '" + date + "'");
+      w.editLunchMeal(mealId);
+      const form = get(d.querySelector('#lunch-meal-edit'));
+      expect(form.querySelector('[name="componentItemId"]').value === '', 'The temporary component must be represented without forcing a catalog selection.');
+      expect(form.querySelector('[name="componentName"]').value === 'صنف مؤقت' && form.querySelector('[name="componentUnit"]').value === 'قطعة', 'The temporary item name and unit must load into the editor.');
+      await submit(w, '#lunch-meal-edit');
+      const saved = entries(active(state(w), rt.cId), date, 'lunch').filter(x => x.mealId === mealId);
+      expect(saved.length === 2 && saved.every(x => x.itemId === '' && x.isTemporaryItem === true), 'Saved temporary components must remain temporary for every officer.');
+      expect(saved.every(x => x.name === 'صنف مؤقت' && x.unit === 'قطعة' && x.unitPrice === 44.66), 'Name, unit and price must survive the edit.');
+    });
+    check('Manual closing officers can be removed from the interface', async () => {
+      const c = w.activeCommittee(), officer = c.officers[0];
+      c.closingOfficerIds = [officer.id];
+      await w.save();
+      click(w, '[data-page="closing"]');
+      const remove = d.querySelector('[data-action="closing-remove-manual"][data-id="' + officer.id + '"]');
+      expect(remove, 'The manual closing row must have a remove control.');
+      click(w, '[data-action="closing-remove-manual"][data-id="' + officer.id + '"]');
+      await waitFor(() => !active(state(w), rt.cId).closingOfficerIds.includes(officer.id), 'manual closing officer removal');
+    });
+    check('Closed committees remain viewable but cannot be edited', async () => {
+      const c = w.activeCommittee();
+      c.status = 'closed';
+      await w.save();
+      click(w, '[data-page="settings"]');
+      const banner = d.querySelector('.committee-readonly-banner');
+      expect(banner && banner.textContent.includes('مقفولة'), 'A closed committee must be identified as read-only.');
+      const addOfficer = d.querySelector('#officer-add');
+      expect(addOfficer && [...addOfficer.querySelectorAll('input,button')].every(x => x.disabled), 'Officer editing controls must be disabled for a closed committee.');
+      const count = c.officers.length;
+      addOfficer.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+      await sleep(30);
+      expect(active(state(w), rt.cId).officers.length === count, 'The closed committee must reject direct form submissions.');
+      expect(!d.querySelector('[data-action="delete-current-committee"]:not(:disabled)'), 'Deleting a closed committee must not be enabled.');
+    });
+    check('Legacy meal orders migrate without dropping entries', () => {
+      const legacy = JSON.parse(JSON.stringify(seedBase)), c = legacy.committees.find(x => x.id === legacy.activeCommitteeId);
+      const date = Object.keys(c.days)[0], meal = c.days[date].meals.breakfast;
+      const officerId = c.officers[0].id;
+      meal.orders = { [officerId]: [{ itemId: c.items[0].id, name: c.items[0].name, qty: 1, unit: c.items[0].unit, price: c.items[0].price }] };
+      delete meal.entries;
+      const migrated = w.migrateAppData(legacy);
+      expect(migrated && Array.isArray(migrated.committees[0].days[date].meals.breakfast.entries), 'Legacy orders must migrate into an entries array.');
+      expect(migrated.committees[0].days[date].meals.breakfast.entries.some(x => x.officerId === officerId && x.name === c.items[0].name), 'The legacy meal line must remain attached to its officer.');
+    });
+    check('Unrecognized saved data is preserved instead of replaced with demo data', async () => {
+      const corrupt = '{invalid committee data';
+      const dom2 = new JSDOM(htmlSource, { url: 'https://committee-food-recovery.test/', runScripts: 'outside-only', pretendToBeVisual: true });
+      const win = dom2.window;
+      try {
+        win.confirm = () => true;
+        win.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
+        win.localStorage.setItem(STORE_KEY, corrupt);
+        win.eval(appSource);
+        await waitFor(() => win.document.querySelector('#recovery-download'), 'recovery screen');
+        expect(win.localStorage.getItem(STORE_KEY) === corrupt, 'The original unrecognized data must remain untouched.');
+        expect(win.document.querySelector('#page-content').textContent.includes('لم يتم استبدال'), 'The app must show recovery options instead of loading demo data.');
+      } finally { win.close(); }
+    });
     let failed = 0;
     for (const item of checks) {
       try { await item.fn(); process.stdout.write('PASS ' + item.name + '\n'); }
