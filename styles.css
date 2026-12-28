@@ -336,11 +336,11 @@
 .settings-officer-table-wrap thead th{position:sticky;top:0;background:#f7f9fc;z-index:1}
 @media(max-width:760px){
  .closing-totals,.closing-balance-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
- .closing-table{min-width:670px}
+ .closing-table{min-width:720px}
 }
 
 /* v2.4.7: spreadsheet-style closing ledger */
-.closing-table{border-collapse:collapse;width:100%;min-width:620px}
+.closing-table{border-collapse:collapse;width:100%;min-width:700px}
 .closing-table th,.closing-table td{border:1px solid var(--line);padding:12px 10px;vertical-align:middle}
 .closing-table thead th{background:#f2f5f9;text-align:center;white-space:nowrap}
 .closing-table tbody td:not(:first-child),.closing-table tfoot th:not(:first-child){text-align:center;white-space:nowrap}
@@ -354,3 +354,8 @@
 /* v2.4.9: list each participant on a separate line in saved meal summaries */
 .officer-stacked-list{display:flex;flex-direction:column;align-items:flex-start;gap:4px;white-space:normal;line-height:1.5}
 .officer-stacked-list span{display:block}
+
+/* v2.5.0: read-only presentation for closed committees and recovery screens */
+.committee-readonly-banner{margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#f4f6fa;color:var(--muted);font-size:13px}
+.recovery-panel{max-width:760px;margin:32px auto}
+.recovery-panel .actions{margin-top:16px}
