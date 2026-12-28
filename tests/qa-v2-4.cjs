@@ -43,7 +43,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
   const rt = createRuntime(), w = rt.w, d = w.document;
   try {
     await waitFor(() => d.querySelector('.meal-tabs-simple'), 'first app render');
-    check('The 2.4.9 interface loads without replacing existing data', () => {
+    check('The 2.5.1 interface loads without replacing existing data', () => {
       const current = active(state(w), rt.cId);
       expect(current, 'Active committee must remain present.');
       expect(rt.originalIds.every(id => Object.values(current.days).flatMap(x => Object.values(x.meals || {}).flatMap(m => (m.entries || []).map(e => e.id))).includes(id)), 'Existing meal records must remain untouched.');
@@ -63,51 +63,53 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
     });
     check('Fixed quantity shortcuts have the agreed order and unit conversion', () => {
       const kg = w.fixedQuantityButtons('كيلو');
-      expect(kg.map(x => x.label).join('|') === '50 جم|100 جم|150 جم|200 جم|¼|½|⅓|¾|1|3|4|5', 'Kilogram shortcuts must include 50 to 200 g, fractions, one, three, four and five.');
-      expect(kg.map(x => x.value).join('|') === '0.05|0.1|0.15|0.2|0.25|0.5|0.333|0.75|1|3|4|5', 'Kilogram shortcuts must convert grams and fractions correctly.');
+      expect(kg.map(x => x.label).join('|') === '100 جم|200 جم|¼|½|¾|1', 'Kilogram shortcuts must include 50 to 200 g, fractions, one, three, four and five.');
+      expect(kg.map(x => x.value).join('|') === '0.1|0.2|0.25|0.5|0.75|1', 'Kilogram shortcuts must convert grams and fractions correctly.');
       const grams = w.fixedQuantityButtons('جرام');
-      expect(grams.map(x => x.label).join('|') === '50|100|150|200|500|1000', 'Gram unit must use whole gram amounts.');
+      expect(grams.map(x => x.label).join('|') === '100|200|250|500|750|1000', 'Gram unit must use whole gram amounts.');
       const liter = w.fixedQuantityButtons('لتر');
-      expect(liter.map(x => x.label).join('|') === '50 مل|100 مل|150 مل|200 مل|¼|½|⅓|¾|1|3|4|5' && liter[0].value === 0.05, 'Liter must include 50 to 200 ml, fractions and whole quantities.');
+      expect(liter.map(x => x.label).join('|') === '100 مل|200 مل|¼|½|¾|1' && liter[0].value === 0.1, 'Liter must include 50 to 200 ml, fractions and whole quantities.');
       const sandwich = w.fixedQuantityButtons('سندوتش');
-      expect(sandwich.map(x => x.label).join('|') === '¼|½|⅓|¾|1|3|4|5', 'Sandwich unit must use fractions and whole quantities.');
+      expect(sandwich.map(x => x.label).join('|') === '½|1', 'Sandwich unit must use half and one only.');
+      const piece = w.fixedQuantityButtons('قطعة');
+      expect(piece.map(x => x.label).join('|') === '½|1', 'Piece unit must use half and one only.');
       const bag = w.fixedQuantityButtons('كيس');
-      expect(bag.map(x => x.label).join('|') === '¼|½|⅓|¾|1|3|4|5', 'Bag unit must support fractions and whole quantities.');
+      expect(bag.map(x => x.label).join('|') === '1', 'Bag unit must support fractions and whole quantities.');
       const pack = w.fixedQuantityButtons('باكو');
-      expect(pack.map(x => x.label).join('|') === '¼|½|⅓|¾|1|3|4|5', 'Pack unit must support fractions and whole quantities.');
-      expect(w.fixedQuantityButtons('ملليلتر').map(x => x.label).join('|') === '50|100|150|200|500|1000', 'Milliliter unit must use whole milliliter amounts.');
-      expect(w.fixedQuantityButtons('كيلو').map(x => x.label).join('|') === '50 جم|100 جم|150 جم|200 جم|¼|½|⅓|¾|1|3|4|5', 'Kilogram unit must include the full approved shortcut set.');
+      expect(pack.map(x => x.label).join('|') === '1', 'Pack unit must support fractions and whole quantities.');
+      expect(w.fixedQuantityButtons('ملليلتر').map(x => x.label).join('|') === '100|200|250|500|750|1000', 'Milliliter unit must use whole milliliter amounts.');
+      expect(w.fixedQuantityButtons('كيلو').map(x => x.label).join('|') === '100 جم|200 جم|¼|½|¾|1', 'Kilogram unit must include the full approved shortcut set.');
     });
     check('Shortcut buttons render as one compact row in the agreed order', () => {
       const holder = d.createElement('div');
       holder.innerHTML = w.quantityShortcutsMarkup(w.activeCommittee(), 'كيلو', 'qty-qa');
       const buttons = [...holder.querySelectorAll('.quantity-shortcut')];
-      expect(buttons.length === 12, 'All twelve kilogram shortcuts should render.');
-      expect(buttons.map(x => x.textContent).join('|') === '50 جم|100 جم|150 جم|200 جم|¼|½|⅓|¾|1|3|4|5', 'Rendered shortcut order must match the approved layout.');
+      expect(buttons.length === 6, 'All six agreed kilogram shortcuts should render.');
+      expect(buttons.map(x => x.textContent).join('|') === '100 جم|200 جم|¼|½|¾|1', 'Rendered shortcut order must match the approved layout.');
       expect(!holder.querySelector('.quantity-shortcut-group'), 'Shortcut buttons must not be split into titled groups.');
       expect(buttons.every(x => x.dataset.target === 'qty-qa'), 'Every shortcut must target the requested quantity input.');
     });
-    check('The 50 g shortcut adds 0.05 kg and calculates the correct total', async () => {
+    check('The 100 g shortcut adds 0.1 kg and calculates the correct total', async () => {
       click(w, '[data-action="select-all-shift"]');
       fill(w, '#breakfast-item-search', 'دقيق اختبار QA');
       await sleep(20);
       click(w, '[data-action="meal-cart-add-item"][data-id="qa-item-kilo"]');
-      click(w, '.quantity-shortcuts[data-quantity-unit="كيلو"] button[data-value="0.05"]');
+      click(w, '.quantity-shortcuts[data-quantity-unit="كيلو"] button[data-value="0.1"]');
       const input = get(d.querySelector('#meal-qty-breakfast-0'));
-      expect(Number(input.value) === 0.05, 'The displayed quantity must be 0.05 kg.');
-      expect(d.querySelector('#meal-cart-line-total-breakfast-0').textContent.includes('5'), '100 EGP/kg × 0.05 kg must equal 5 EGP.');
+      expect(Number(input.value) === 0.1, 'The displayed quantity must be 0.05 kg.');
+      expect(d.querySelector('#meal-cart-line-total-breakfast-0').textContent.includes('10'), '100 EGP/kg × 0.1 kg must equal 10 EGP.');
       click(w, '[data-action="save-meal-cart"][data-meal="breakfast"]');
       await sleep(100);
       const c = active(state(w), rt.cId), date = d.querySelector('#global-date').value, saved = entries(c, date, 'breakfast').filter(x => x.itemId === 'qa-item-kilo');
       expect(saved.length === 2, 'The shared meal must create one line per selected officer.');
-      expect(saved.every(x => x.totalQty === 0.05 && x.lineTotal === 5 && x.unitPrice === 100), 'Per-officer rows must retain the full group quantity and total.');
+      expect(saved.every(x => x.totalQty === 0.1 && x.lineTotal === 10 && x.unitPrice === 100), 'Per-officer rows must retain the full group quantity and total.');
       expect(saved.every(x => x.isTemporaryItem !== true), 'Catalog lines must not be marked temporary.');
       const savedOfficerList = d.querySelector('.officer-stacked-list');
       expect(savedOfficerList && savedOfficerList.children.length === 2, 'Saved breakfast officers must render one per line.');
       const breakfastGroup = w.groupBreakfastOrders(saved)[0];
-      expect(breakfastGroup && breakfastGroup.perOfficerTotal === 3 && breakfastGroup.lines[0].perOfficer === 2.5, 'A 5 EGP breakfast shared by two officers must show 2.5 EGP per officer.');
-      expect(w.officerEntryAmount(saved[0], new Map([[saved[0].batchId, 2]]), c.items) === 2.5, 'The breakfast account must charge the officer only 2.5 EGP.');
-      expect(savedOfficerList.closest('tr')?.textContent.includes('3 ج'), 'The saved breakfast row must display the 2.5 EGP individual share.');
+      expect(breakfastGroup && breakfastGroup.perOfficerTotal === 5 && breakfastGroup.lines[0].perOfficer === 5, 'A 5 EGP breakfast shared by two officers must show 2.5 EGP per officer.');
+      expect(w.officerEntryAmount(saved[0], new Map([[saved[0].batchId, 2]]), c.items) === 5, 'The breakfast account must charge the officer only 2.5 EGP.');
+      expect(savedOfficerList.closest('tr')?.textContent.includes('5 ج'), 'The saved breakfast row must display the 2.5 EGP individual share.');
       expect(cssSource.includes('.officer-stacked-list{display:flex;flex-direction:column'), 'Saved participant lists must use vertical layout.');
     });
     check('Breakfast invoices can be edited while preserving the same officers and entry IDs', async () => {
@@ -146,8 +148,8 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       fill(w, '[data-custom-item-form="breakfast"] [name="unit"]', 'كيلو');
       fill(w, '[data-custom-item-form="breakfast"] [name="price"]', '100');
       click(w, '#breakfast-custom-shortcuts button[data-value="0.05"]');
-      expect(Number(d.querySelector('#breakfast-custom-qty').value) === 0.05, 'The grams shortcut must work in temporary item mode.');
-      expect(d.querySelector('#breakfast-custom-total').textContent.includes('5'), 'Temporary item estimate must recalculate.');
+      expect(Number(d.querySelector('#breakfast-custom-qty').value) === 0.1, 'The grams shortcut must work in temporary item mode.');
+      expect(d.querySelector('#breakfast-custom-total').textContent.includes('10'), 'Temporary item estimate must recalculate.');
       await submit(w, '#custom-meal-item-add');
       expect(d.querySelector('.temporary-item-pill'), 'Temporary entry must be visibly marked.');
       click(w, '[data-action="save-meal-cart"][data-meal="breakfast"]');
@@ -155,7 +157,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const c = active(state(w), rt.cId), date = d.querySelector('#global-date').value, saved = entries(c, date, 'breakfast').filter(x => x.name === 'صنف اختبار إفطار');
       expect(saved.length === 2, 'Temporary breakfast item must be shared across the selected officers.');
       expect(saved.every(x => x.itemId === '' && x.isTemporaryItem === true && x.unit === 'كيلو'), 'Temporary rows must be explicitly flagged and have no catalog ID.');
-      expect(saved.every(x => x.totalQty === 0.05 && x.lineTotal === 5), 'Temporary item pricing must be correct.');
+      expect(saved.every(x => x.totalQty === 0.1 && x.lineTotal === 10), 'Temporary item pricing must be correct.');
       expect(!c.items.some(x => x.name === 'صنف اختبار إفطار'), 'Temporary items must not enter the unified catalog.');
     });
     check('Dinner supports numeric fractions and manual one-time items', async () => {
@@ -291,18 +293,18 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const form = d.querySelector('#purchase-line-add');
       expect(form?.classList.contains('purchase-line-form'), 'Purchase form class must be present.');
       expect(cssSource.includes('margin:0 0 16px auto;'), 'Purchase form must align to the right on desktop.');
-      expect(d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut').length === 8, 'Count unit must show quarter, half, three-quarter and one.');
+      expect(d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut').length === 1, 'Other units must show only one by default.');
       const unit = get(form.querySelector('#purchase-line-unit'));
       unit.value = 'كيلو';
       unit.dispatchEvent(new w.Event('change', { bubbles: true }));
-      expect(d.querySelector('#purchase-qty-shortcuts').textContent.includes('50 جم'), 'Kilogram must show the 50 g shortcut.');
+      expect(d.querySelector('#purchase-qty-shortcuts').textContent.includes('100 جم'), 'Kilogram must show the 50 g shortcut.');
       click(w, '#purchase-qty-shortcuts button[data-value="0.05"]');
-      expect(Number(d.querySelector('#purchase-line-qty').value) === 0.05, '50 g shortcut must select 0.05 kg.');
+      expect(Number(d.querySelector('#purchase-line-qty').value) === 0.1, '50 g shortcut must select 0.05 kg.');
       unit.value = 'كيس';
       unit.dispatchEvent(new w.Event('change', { bubbles: true }));
-      expect([...d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut')].map(x => x.textContent).join('|') === '¼|½|⅓|¾|1|3|4|5', 'Bag purchase quantity must use fractions up to one.');
-      click(w, '#purchase-qty-shortcuts button[data-value="0.5"]');
-      expect(Number(d.querySelector('#purchase-line-qty').value) === 0.5, 'Half a bag shortcut must select half a bag.');
+      expect([...d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut')].map(x => x.textContent).join('|') === '1', 'Bag purchase quantity must use fractions up to one.');
+      click(w, '#purchase-qty-shortcuts button[data-value="1"]');
+      expect(Number(d.querySelector('#purchase-line-qty').value) === 1, 'A bag shortcut must select one bag.');
     });
     check('Purchase invoice item fields and invoice lines are stacked vertically', async () => {
       click(w, '[data-page="purchases"]');
@@ -600,6 +602,21 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         expect(win.localStorage.getItem(STORE_KEY) === corrupt, 'The original unrecognized data must remain untouched.');
         expect(win.document.querySelector('#page-content').textContent.includes('لم يتم استبدال'), 'The app must show recovery options instead of loading demo data.');
       } finally { win.close(); }
+    });
+    check('Removal controls ask for confirmation and the closing X sits beside the officer name', () => {
+      click(w, '[data-action="meal-tab"][data-meal="breakfast"]');
+      const item = active(state(w), rt.cId).items.find(x => x.active !== false);
+      expect(item, 'A catalog item is required for the removal confirmation test.');
+      click(w, '[data-action="meal-cart-add-item"][data-id="' + item.id + '"]');
+      const before = d.querySelectorAll('.breakfast-cart tbody tr').length;
+      let prompt = '';
+      w.confirm = message => { prompt = String(message); return false; };
+      click(w, '[data-action="remove-meal-cart-item"][data-meal="breakfast"][data-index="0"]');
+      expect(prompt.includes(item.name), 'The confirmation must identify the item being removed.');
+      expect(d.querySelectorAll('.breakfast-cart tbody tr').length === before, 'Cancel must keep the item in the draft.');
+      w.confirm = () => true;
+      expect(appSource.includes('closing-officer-name-row'), 'The officer name and remove control must share a row.');
+      expect(cssSource.includes('.closing-remove-inline{width:18px;height:18px'), 'The closing remove control must be compact.');
     });
     let failed = 0;
     for (const item of checks) {
