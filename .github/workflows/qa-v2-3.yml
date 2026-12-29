@@ -5,6 +5,7 @@ on:
       - feature/meal-cost-per-officer-2-4-9
       - feature/committee-food-v2-5-0-complete
       - feature/committee-food-v2-5-1-quantity-delete-confirm
+      - feature/committee-position-2-6-0
   pull_request:
     branches:
       - main
