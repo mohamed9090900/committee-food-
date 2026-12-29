@@ -6,6 +6,7 @@ on:
       - feature/committee-food-v2-5-0-complete
       - feature/committee-food-v2-5-1-quantity-delete-confirm
       - feature/committee-position-2-6-0
+      - release/2.6.1-auto-closing
   pull_request:
     branches:
       - main
