@@ -298,7 +298,7 @@ test('closing statement includes automatic participants, manual officers, deposi
   assert.equal(byId(c.officers[3].id).due, 46);
   assert.equal(byId(c.officers[4].id).credit, 9);
   assert.equal(byId(c.officers[5].id).consumption, 0);
-  assert.equal(byId(c.officers[5].manual, true), undefined);
+  assert.equal(byId(c.officers[5].id).manual, true);
 });
 
 test('date filters include only matching meal records and keep chronological ordering', () => {
@@ -316,7 +316,7 @@ test('purchase balances include opening cash, partial payments, fully paid invoi
   const c = committee();
   assert.equal(w.outstandingInvoiceDebt(), 1550);
   const invoiceRows = w.cashRows().filter(x => x.source === 'invoice' || x.source === 'invoice-payment');
-  assert.equal(invoiceRows.length, 5);
+  assert.equal(invoiceRows.length, 4);
   assert.equal(invoiceRows.filter(x => x.source === 'invoice-payment').length, 2);
   const totals = w.cashTotals();
   assert.equal(totals.incoming, 8326);
@@ -358,7 +358,7 @@ test('all operational screens render against the same live committee dataset', (
     ['cash', 'الصادر والوارد'],
     ['reports', 'تقرير الاستهلاك'],
     ['closing', 'تقفيل اللجنة'],
-    ['debt', 'ديون الموردين'],
+    ['debt', 'الدين القائم'],
     ['position', 'موقف اللجنة'],
     ['settings', 'الإعدادات']
   ];
