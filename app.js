@@ -1,7 +1,7 @@
 /* نظام إدارة لجنة الطعام - الإصدار 2.5.1
    تسجيل وجبات واستهلاك + مشتريات + صادر ووارد. لا مخزون ولا جرد ولا حسابات ضباط.
 */
-const APP_VERSION='2.7.0-manual-sync';
+const APP_VERSION='2.7.1-simple-password';
 const STORE_KEY='food-committee-v2-demo-data';
 const RECOVERY_KEY_PREFIX=STORE_KEY+'-recovery-';
 const DB_NAME='food-committee-v2-demo-local';
@@ -473,10 +473,10 @@ function openSyncDialog(){
  const c=activeCommittee();
  if(c.syncCode){
   if(syncUnlockedCommitteeId===c.id&&syncPassword){runCommitteeSync();return}
-  showModal('<h3>فتح اللجنة</h3><p class="muted">أدخل كلمة مرور اللجنة. سيتم فحص نسخة السحابة ومزامنة التغييرات بعد التحقق.</p><form id="sync-unlock-form" class="form-grid"><div class="field span3"><label>كلمة المرور</label><input name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required></div><div class="field span3"><button class="btn primary" type="submit">فتح اللجنة ومزامنتها</button></div></form>');
+  showModal('<h3>فتح اللجنة</h3><p class="muted">أدخل كلمة مرور اللجنة. سيتم فحص نسخة السحابة ومزامنة التغييرات بعد التحقق.</p><form id="sync-unlock-form" class="form-grid"><div class="field span3"><label>كلمة المرور</label><input name="password" type="password" minlength="1" maxlength="128" autocomplete="current-password" required></div><div class="field span3"><button class="btn primary" type="submit">فتح اللجنة ومزامنتها</button></div></form>');
   return;
  }
- showModal('<h3>مزامنة لجنة الطعام</h3><p class="muted">أنشئ كلمة مرور لهذه اللجنة لتربط أجهزتك. استخدم كود اللجنة وكلمة المرور على الجهاز الآخر.</p><form id="sync-create-form" class="form-grid"><div class="field span3"><label>كلمة مرور اللجنة</label><input name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></div><div class="field span3"><label>تأكيد كلمة المرور</label><input name="confirmPassword" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></div><div class="field span3"><button class="btn primary" type="submit">إنشاء اللجنة وربطها</button></div></form><div class="sync-dialog-divider"></div><h3>الانضمام إلى لجنة موجودة</h3><p class="muted">اكتب كود اللجنة وكلمة مرورها. ستظهر بياناتها على هذا الجهاز.</p><form id="sync-join-form" class="form-grid"><div class="field span3"><label>كود اللجنة</label><input name="code" minlength="16" maxlength="16" autocomplete="off" required></div><div class="field span3"><label>كلمة المرور</label><input name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required></div><div class="field span3"><button class="btn secondary" type="submit">الانضمام للجنة</button></div></form>');
+ showModal('<h3>مزامنة لجنة الطعام</h3><p class="muted">أنشئ كلمة مرور لهذه اللجنة لتربط أجهزتك. استخدم كود اللجنة وكلمة المرور على الجهاز الآخر.</p><form id="sync-create-form" class="form-grid"><div class="field span3"><label>كلمة مرور اللجنة</label><input name="password" type="password" minlength="1" maxlength="128" autocomplete="new-password" required></div><div class="field span3"><label>تأكيد كلمة المرور</label><input name="confirmPassword" type="password" minlength="1" maxlength="128" autocomplete="new-password" required></div><div class="field span3"><button class="btn primary" type="submit">إنشاء اللجنة وربطها</button></div></form><div class="sync-dialog-divider"></div><h3>الانضمام إلى لجنة موجودة</h3><p class="muted">اكتب كود اللجنة وكلمة مرورها. ستظهر بياناتها على هذا الجهاز.</p><form id="sync-join-form" class="form-grid"><div class="field span3"><label>كود اللجنة</label><input name="code" minlength="16" maxlength="16" autocomplete="off" required></div><div class="field span3"><label>كلمة المرور</label><input name="password" type="password" minlength="1" maxlength="128" autocomplete="current-password" required></div><div class="field span3"><button class="btn secondary" type="submit">الانضمام للجنة</button></div></form>');
 }
 async function finishSyncMeta(c,revision,updatedAt,base){
  const ok=await writeSyncMeta(c.syncCode,{revision:Number(revision),updatedAt:updatedAt||new Date().toISOString(),lastSyncAt:new Date().toISOString(),base:CommitteeSync.clone(base||c)});
@@ -597,15 +597,15 @@ async function handleSyncFormSubmit(e){
   const fd=new FormData(f),password=String(fd.get('password')||'');
   if(f.id==='sync-create-form'){
    const confirmPassword=String(fd.get('confirmPassword')||'');
-   if(password.length<10||password.length>128||password!==confirmPassword){toast('اكتب كلمة مرور من 10 أحرف على الأقل وتأكد من تطابقها.','error');return}
+   if(password.length<1||password.length>128||password!==confirmPassword){toast('اكتب كلمة المرور التي تريدها وتأكد من تطابقها.','error');return}
    await createCommitteeSync(password);
   }else if(f.id==='sync-join-form'){
    const code=String(fd.get('code')||'').toUpperCase().replace(/\s+/g,'');
-   if(!/^[A-HJ-NP-Z2-9]{16}$/.test(code)||password.length<10){toast('راجع كود اللجنة وكلمة المرور.','error');return}
+   if(!/^[A-HJ-NP-Z2-9]{16}$/.test(code)||password.length<1){toast('راجع كود اللجنة وكلمة المرور.','error');return}
    if(!confirm('سيتم إضافة بيانات اللجنة التي اخترتها على هذا الجهاز. متابعة؟'))return;
    await joinCommitteeSync(code,password);
   }else{
-   if(password.length<10){toast('كلمة المرور غير صحيحة.','error');return}
+   if(password.length<1){toast('كلمة المرور غير صحيحة.','error');return}
    await unlockCommitteeSync(password);
   }
  }catch(error){console.error('sync form failed',error);toast(syncErrorText(error),'error')}
