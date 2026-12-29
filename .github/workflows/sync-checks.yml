@@ -1,0 +1,26 @@
+name: Committee sync checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sync-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate JavaScript
+        run: |
+          node --check app.js
+          node --check sync-core.js
+          node --check tests/sync-backend-smoke.mjs
+      - name: Test conflict-safe merge logic
+        run: node --test tests/sync-core.test.mjs
+      - name: Test live sync service
+        run: node tests/sync-backend-smoke.mjs

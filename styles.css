@@ -373,3 +373,13 @@
 .position-result.negative{border-color:#e6c4c4;background:#fff7f7}
 .position-result.positive{border-color:#c9dfd2;background:#f5fbf7}
 @media(max-width:760px){.position-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.sync-header-button{white-space:nowrap;min-height:38px}
+.sync-settings-panel .sync-code-value{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.sync-settings-panel code{display:inline-block;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;background:#f7f9fc;letter-spacing:1.5px;font-size:14px;font-weight:800;color:var(--navy);direction:ltr}
+.sync-lock-screen{max-width:560px;margin:36px auto;text-align:center;padding:28px}
+.sync-lock-screen h2{color:var(--navy);margin:0 0 8px}
+.sync-lock-screen p{color:var(--muted);font-size:13px}
+.sync-dialog-divider{height:1px;background:var(--line);margin:20px 0}
+.sync-conflict-list{direction:ltr;text-align:left;max-height:160px;overflow:auto;padding:10px 30px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;font-size:11px}
+@media(max-width:760px){.top-controls{gap:6px;flex-wrap:wrap}.sync-header-button{padding:8px 9px;font-size:11px}.committee-select select,.date-control input{min-width:115px}}
