@@ -1,7 +1,7 @@
 /* GitHub Pages-compatible offline shell. Cache version changes with each release. */
-const CACHE = 'committee-food-pages-2-6-1';
+const CACHE = 'committee-food-pages-2-7-0';
 const CORE = [
-  './', './index.html', './styles.css', './app.js', './manifest.json',
+  './', './index.html', './styles.css', './sync-core.js', './app.js', './manifest.json',
   './assets/committee-logo.jpg', './assets/committee-logo.webp', './assets/officers.json', './assets/demo-data-v2.json'
 ];
 const NETWORK_FIRST = /\.(?:html|js|css|json|webmanifest|manifest)(?:\?|$)/i;
