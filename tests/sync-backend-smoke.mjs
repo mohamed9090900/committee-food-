@@ -37,6 +37,7 @@ try {
   const registration = await request({ op: "create", code, password, payload });
   assert.equal(registration.status, 200, JSON.stringify(registration.data));
   assert.equal(registration.data.revision, 1);
+  assert.equal(registration.data.passwordStoredInVault, true, "new committee password must be stored in Vault");
   created = true;
 
   const wrong = await request({ op: "join", code, password: "Wrong-password-000" });
@@ -45,11 +46,13 @@ try {
   const joinA = await request({ op: "join", code, password });
   assert.equal(joinA.status, 200, JSON.stringify(joinA.data));
   assert.equal(joinA.data.payload.name, payload.name);
+  assert.equal(joinA.data.passwordStoredInVault, true, "successful join must keep the Vault password in sync");
 
   const fromDeviceA = { ...payload, name: "Updated on device A" };
   const saveA = await request({ op: "sync", code, password, baseRevision: 1, payload: fromDeviceA });
   assert.equal(saveA.status, 200, JSON.stringify(saveA.data));
   assert.equal(saveA.data.revision, 2);
+  assert.equal(saveA.data.passwordStoredInVault, true, "successful sync must confirm Vault persistence");
 
   const stale = { ...payload, name: "Stale write from device B" };
   const conflict = await request({ op: "sync", code, password, baseRevision: 1, payload: stale });
