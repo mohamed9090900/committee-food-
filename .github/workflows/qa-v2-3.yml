@@ -28,6 +28,8 @@ jobs:
         run: node --check app.js
       - name: Run functional and regression tests
         run: node tests/qa-v2-4.cjs
+      - name: Run full operational committee scenario matrix
+        run: node --test tests/operational-scenario.test.cjs
       - name: Test conflict-safe two-device merge logic
         run: node --test tests/sync-core.test.mjs
       - name: Test live private sync backend
