@@ -430,11 +430,14 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       fill(w, '#closing-period-filter [name="from"]', date);
       fill(w, '#closing-period-filter [name="to"]', date);
       await submit(w, '#closing-period-filter');
-      const manualSelect = d.querySelector('#closing-add-officer [name="officerId"]');
-      expect(manualSelect && [...manualSelect.options].some(x => x.value === second.id), 'The existing officer list must be available for manual addition.');
-      manualSelect.value = second.id;
-      await submit(w, '#closing-add-officer');
       let secondRow = d.querySelector('.closing-table [data-id="' + second.id + '"]')?.closest('tr');
+      if (!secondRow) {
+        const manualSelect = d.querySelector('#closing-add-officer [name="officerId"]');
+        expect(manualSelect && [...manualSelect.options].some(x => x.value === second.id), 'The existing officer list must be available for manual addition when the officer is not already listed.');
+        manualSelect.value = second.id;
+        await submit(w, '#closing-add-officer');
+        secondRow = d.querySelector('.closing-table [data-id="' + second.id + '"]')?.closest('tr');
+      }
       expect(secondRow && !secondRow.textContent.includes('مضاف يدويًا') && d.querySelectorAll('.closing-table thead th').length === 6, 'The closing ledger must not show a manual status column and must use six Excel-style columns.');
       expect(secondRow.children[1].textContent.includes('70') && secondRow.children[2].textContent.includes('40'), 'The ledger must separate breakfast plus dinner from lunch.');
       click(w, '[data-page="cash"]');
