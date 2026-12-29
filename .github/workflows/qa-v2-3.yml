@@ -1,4 +1,4 @@
-name: Committee Food v2.6.1 Functional QA
+name: Committee Food v2.7.0 Functional QA
 on:
   push:
     branches:
@@ -6,7 +6,7 @@ on:
       - feature/committee-food-v2-5-0-complete
       - feature/committee-food-v2-5-1-quantity-delete-confirm
       - feature/committee-position-2-6-0
-      - release/2.6.1-auto-closing
+      - release/2.7.0-manual-sync
   pull_request:
     branches:
       - main
@@ -29,4 +29,4 @@ jobs:
         run: node tests/qa-v2-4.cjs
       - name: Verify release assets and app version
         run: |
-          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');const m=JSON.parse(fs.readFileSync('manifest.json','utf8'));const s=fs.readFileSync('sw.js','utf8');if(!h.includes('2.6.1')||!h.includes('assets/committee-logo.webp')||!m.icons.some(i=>i.src==='assets/committee-logo.webp'&&i.type==='image/webp')||!s.includes('committee-food-pages-2-6-1')||!fs.existsSync('assets/committee-logo.webp'))process.exit(1);console.log('Release assets verified');"
+          node -e "const fs=require('fs');const h=fs.readFileSync('index.html','utf8');const m=JSON.parse(fs.readFileSync('manifest.json','utf8'));const s=fs.readFileSync('sw.js','utf8');if(!h.includes('2.7.0')||!h.includes('assets/committee-logo.webp')||!m.icons.some(i=>i.src==='assets/committee-logo.webp'&&i.type==='image/webp')||!s.includes('committee-food-pages-2-7-0')||!fs.existsSync('assets/committee-logo.webp')||!fs.existsSync('sync-core.js')||!h.includes('sync-core.js'))process.exit(1);console.log('Release assets verified');"
