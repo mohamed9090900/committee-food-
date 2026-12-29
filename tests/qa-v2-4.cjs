@@ -680,6 +680,22 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
+
+    check('Selecting an officer for meal entry adds them to closing before saving the meal', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'pre-save officer closing test');
+        const c = win.activeCommittee(), officer = c.officers[0];
+        c.closingOfficerIds = [];
+        await win.save();
+        const countBefore = Object.values(c.days).reduce((sum, day) => sum + Object.values(day.meals || {}).reduce((n, meal) => n + (meal.entries || []).length, 0), 0);
+        click(win, '[data-action="toggle-shift-officer"][data-id="' + officer.id + '"]');
+        await waitFor(() => win.activeCommittee().closingOfficerIds.includes(officer.id), 'officer closing list before meal save');
+        const countAfter = Object.values(win.activeCommittee().days).reduce((sum, day) => sum + Object.values(day.meals || {}).reduce((n, meal) => n + (meal.entries || []).length, 0), 0);
+        expect(countAfter === countBefore, 'Selecting an officer must not create or save a meal entry.');
+      } finally { win.close(); }
+    });
+
     let failed = 0;
     for (const item of checks) {
       try { await item.fn(); process.stdout.write('PASS ' + item.name + '\n'); }
