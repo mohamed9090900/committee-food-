@@ -38,7 +38,7 @@ function makeCommittee() {
     endDate: '',
     officers,
     shiftOfficerIds: officers.map(x => x.id),
-    closingOfficerIds: [officers[5].id],
+    closingOfficerIds: officers.slice(0, 6).map(x => x.id),
     units: ['كيلو', 'جرام', 'قطعة', 'كوب', 'سندوتش', 'عبوة', 'رغيف', 'لتر'],
     items,
     purchases: [
