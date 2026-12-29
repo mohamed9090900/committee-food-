@@ -685,10 +685,14 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const temp = createRuntime(), win = temp.w, doc = win.document;
       try {
         await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'pre-save officer closing test');
-        const officer = win.activeCommittee().officers[0];
+        const c = win.activeCommittee(), officer = c.officers[0];
+        c.closingOfficerIds = [];
+        await win.save();
+        const countBefore = Object.values(c.days).reduce((sum, day) => sum + Object.values(day.meals || {}).reduce((n, meal) => n + (meal.entries || []).length, 0), 0);
         click(win, '[data-action="toggle-shift-officer"][data-id="' + officer.id + '"]');
         await waitFor(() => win.activeCommittee().closingOfficerIds.includes(officer.id), 'officer closing list before meal save');
-        expect(!Object.values(win.activeCommittee().days).some(day => Object.values(day.meals || {}).some(meal => (meal.entries || []).some(entry => entry.officerId === officer.id))), 'The officer must be added before any meal entry is saved.');
+        const countAfter = Object.values(win.activeCommittee().days).reduce((sum, day) => sum + Object.values(day.meals || {}).reduce((n, meal) => n + (meal.entries || []).length, 0), 0);
+        expect(countAfter === countBefore, 'Selecting an officer must not create or save a meal entry.');
       } finally { win.close(); }
     });
 
