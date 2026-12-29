@@ -364,3 +364,12 @@
 /* v2.5.1: compact remove control beside the officer name */
 .closing-officer-name-row{display:flex;align-items:center;gap:6px;justify-content:flex-start}
 .closing-remove-inline{width:18px;height:18px;min-width:18px;padding:0;border-radius:5px;font-size:11px;line-height:1}
+
+/* v2.6.0 committee position summary */
+.position-cards,.position-liability-grid{margin:14px 0}
+.position-result{display:grid;gap:6px;padding:18px;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:#f5f8fc;text-align:center}
+.position-result strong{font-size:26px;font-variant-numeric:tabular-nums}
+.position-result small{font-size:11px;color:var(--muted);line-height:1.7}
+.position-result.negative{border-color:#e6c4c4;background:#fff7f7}
+.position-result.positive{border-color:#c9dfd2;background:#f5fbf7}
+@media(max-width:760px){.position-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}

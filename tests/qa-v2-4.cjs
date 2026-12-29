@@ -430,11 +430,14 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       fill(w, '#closing-period-filter [name="from"]', date);
       fill(w, '#closing-period-filter [name="to"]', date);
       await submit(w, '#closing-period-filter');
-      const manualSelect = d.querySelector('#closing-add-officer [name="officerId"]');
-      expect(manualSelect && [...manualSelect.options].some(x => x.value === second.id), 'The existing officer list must be available for manual addition.');
-      manualSelect.value = second.id;
-      await submit(w, '#closing-add-officer');
       let secondRow = d.querySelector('.closing-table [data-id="' + second.id + '"]')?.closest('tr');
+      if (!secondRow) {
+        const manualSelect = d.querySelector('#closing-add-officer [name="officerId"]');
+        expect(manualSelect && [...manualSelect.options].some(x => x.value === second.id), 'The existing officer list must be available for manual addition when the officer is not already listed.');
+        manualSelect.value = second.id;
+        await submit(w, '#closing-add-officer');
+        secondRow = d.querySelector('.closing-table [data-id="' + second.id + '"]')?.closest('tr');
+      }
       expect(secondRow && !secondRow.textContent.includes('مضاف يدويًا') && d.querySelectorAll('.closing-table thead th').length === 6, 'The closing ledger must not show a manual status column and must use six Excel-style columns.');
       expect(secondRow.children[1].textContent.includes('70') && secondRow.children[2].textContent.includes('40'), 'The ledger must separate breakfast plus dinner from lunch.');
       click(w, '[data-page="cash"]');
@@ -622,6 +625,61 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         expect(cssSource.includes('.closing-remove-inline{width:18px;height:18px'), 'The closing remove control must be compact.');
       } finally { win.close(); }
     });
+
+    check('Committee position calculates vault, inventory, officer balances and supplier liabilities', async () => {
+      const c = w.activeCommittee(), [first, second] = c.officers, date = d.querySelector('#global-date').value;
+      c.days = {};
+      c.closingOfficerIds = [];
+      c.cashMovements = [
+        { id:'pos-in-1', date, type:'in', description:'تحصيل أول', amount:60, officerId:first.id, officerName:first.name },
+        { id:'pos-in-2', date, type:'in', description:'تحصيل ثاني', amount:80, officerId:second.id, officerName:second.name }
+      ];
+      const day = w.getDay(date, true);
+      day.meals.breakfast.entries.push(
+        { id:'pos-e1', batchId:'pos-b1', officerId:first.id, officerName:first.name, itemId:'qa-item-kilo', name:'دقيق اختبار QA', qty:1, totalQty:1, unit:'كيلو', unitPrice:100, lineTotal:100, officerShare:100 },
+        { id:'pos-e2', batchId:'pos-b2', officerId:second.id, officerName:second.name, itemId:'qa-item-kilo', name:'دقيق اختبار QA', qty:1, totalQty:1, unit:'كيلو', unitPrice:55, lineTotal:55, officerShare:55 }
+      );
+      c.purchases = [{ id:'pos-p1', date, supplier:'مورد اختبار', invoiceNo:'POS-1', total:2000, cashPaid:800, payments:[], lines:[] }];
+      c.positionCash = 2500; c.positionStock = 4000;
+      await w.save();
+      click(w, '[data-page="position"]');
+      const balance = w.committeePositionOfficerBalances(w.activeCommittee());
+      expect(balance.totalDue === 40 && balance.totalCredit === 25, 'Officer receivable and payable totals must be calculated separately.');
+      const content = d.querySelector('#page-content');
+      expect(content.textContent.includes('موقف اللجنة'), 'The new position page must render.');
+      expect(content.textContent.includes('40 ج') && content.textContent.includes('25 ج') && content.textContent.includes('1,200 ج'), 'The page must show officer balances and outstanding supplier debt.');
+      expect(content.textContent.includes('5,315 ج') && content.textContent.includes('1,225 ج'), 'Net position must be 5,315 and total liabilities must be 1,225.');
+    });
+    check('Committee position inputs save the actual cash and one total inventory value', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'position input test app');
+        click(win, '[data-page="position"]');
+        fill(win, '#position-save [name="positionCash"]', '2500');
+        fill(win, '#position-save [name="positionStock"]', '4000');
+        await submit(win, '#position-save');
+        const saved = active(state(win), temp.cId);
+        expect(saved.positionCash === 2500 && saved.positionStock === 4000, 'Cash and total inventory must persist as committee values.');
+        expect(doc.querySelector('#page-content').textContent.includes('2,500 ج') && doc.querySelector('#page-content').textContent.includes('4,000 ج'), 'The position summary must reflect the saved cash and inventory values.');
+      } finally { win.close(); }
+    });
+    check('Officers are added automatically to closing after a saved meal', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'automatic closing addition test');
+        click(win, '[data-action="meal-tab"][data-meal="breakfast"]');
+        click(win, '[data-action="select-all-shift"]');
+        fill(win, '#breakfast-item-search', 'دقيق اختبار QA');
+        await sleep(20);
+        click(win, '[data-action="meal-cart-add-item"][data-id="qa-item-kilo"]');
+        fill(win, '.breakfast-cart .meal-cart-qty', '1');
+        click(win, '[data-action="save-meal-cart"][data-meal="breakfast"]');
+        await waitFor(() => temp.w.activeCommittee().closingOfficerIds.includes(temp.w.activeCommittee().officers[0].id), 'automatic officer closing row');
+        const c = active(state(win), temp.cId);
+        expect(c.shiftOfficerIds.every(id => c.closingOfficerIds.includes(id)), 'Every participant on the saved meal must be in the closing ledger.');
+      } finally { win.close(); }
+    });
+
     let failed = 0;
     for (const item of checks) {
       try { await item.fn(); process.stdout.write('PASS ' + item.name + '\n'); }
