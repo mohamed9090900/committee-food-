@@ -1,7 +1,7 @@
 /* نظام إدارة لجنة الطعام - الإصدار 2.5.1
    تسجيل وجبات واستهلاك + مشتريات + صادر ووارد. لا مخزون ولا جرد ولا حسابات ضباط.
 */
-const APP_VERSION='2.7.1-simple-password';
+const APP_VERSION='2.7.2-vault-passwords';
 const STORE_KEY='food-committee-v2-demo-data';
 const RECOVERY_KEY_PREFIX=STORE_KEY+'-recovery-';
 const DB_NAME='food-committee-v2-demo-local';
