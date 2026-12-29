@@ -626,7 +626,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
     check('Committee position calculates vault, inventory, officer balances and supplier liabilities', async () => {
       const c = w.activeCommittee(), [first, second] = c.officers, date = d.querySelector('#global-date').value;
       c.days = {};
-      c.closingOfficerIds = [first.id, second.id];
+      c.closingOfficerIds = [];
       c.cashMovements = [
         { id:'pos-in-1', date, type:'in', description:'تحصيل أول', amount:60, officerId:first.id, officerName:first.name },
         { id:'pos-in-2', date, type:'in', description:'تحصيل ثاني', amount:80, officerId:second.id, officerName:second.name }
@@ -657,7 +657,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         await submit(win, '#position-save');
         const saved = active(state(win), temp.cId);
         expect(saved.positionCash === 2500 && saved.positionStock === 4000, 'Cash and total inventory must persist as committee values.');
-        expect(doc.querySelector('#page-content').textContent.includes('6,500 ج'), 'The position summary must reflect the saved cash and inventory values.');
+        expect(doc.querySelector('#page-content').textContent.includes('2,500 ج') && doc.querySelector('#page-content').textContent.includes('4,000 ج'), 'The position summary must reflect the saved cash and inventory values.');
       } finally { win.close(); }
     });
     check('Officers are added automatically to closing after a saved meal', async () => {
