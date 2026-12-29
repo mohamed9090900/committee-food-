@@ -5,7 +5,7 @@ const endpoint = "https://foqysttszgnecdzpkhql.supabase.co/functions/v1/committe
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const bytes = randomBytes(16);
 const code = Array.from(bytes, b => alphabet[b & 31]).join("");
-const password = "TestCommittee-" + randomBytes(8).toString("hex");
+const password = "A";
 const request = async body => {
   const response = await fetch(endpoint, {
     method: "POST",
