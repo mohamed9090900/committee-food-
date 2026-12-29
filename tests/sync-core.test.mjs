@@ -57,5 +57,5 @@ test("flags a delete-versus-edit conflict", () => {
 test("merges unique string lists", () => {
   const result = sync.mergeThreeWay(["كيلو", "جرام"], ["كيلو", "لتر"], ["كيلو", "جرام", "كوب"]);
   assert.deepEqual(result.conflicts, []);
-  assert.deepEqual(result.merged, ["كيلو", "لتر", "جرام", "كوب"]);
+  assert.deepEqual(result.merged, ["كيلو", "لتر", "كوب"]);
 });
