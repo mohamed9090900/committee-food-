@@ -781,7 +781,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         c.syncCode = code;
         await win.saveOfflinePassword(code, 'qa-password');
         let networkCalls = 0;
-        win.CommitteeSync.call = async () => { networkCalls++; throw new Error('offline'); };
+        win.fetch = async () => { networkCalls++; throw new Error('offline'); };
         let wrongRejected = false;
         try { await win.unlockCommitteeSync('incorrect'); } catch (_) { wrongRejected = true; }
         expect(wrongRejected, 'A wrong locally stored password must be rejected.');
