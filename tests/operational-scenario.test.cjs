@@ -327,29 +327,34 @@ test('purchase balances include opening cash, partial payments, fully paid invoi
   assert.equal(c.purchases[2].total - c.purchases[2].payments[0].amount, 750);
 });
 
-test('committee position balances receivables, officer credits and supplier debt in the same equation', () => {
+test('committee position uses cashflow balance, inventory, petty cash and liabilities', () => {
   const c = committee();
   const balances = w.committeePositionOfficerBalances(c);
   assert.equal(balances.totalDue, 110);
   assert.equal(balances.totalCredit, 13);
+  assert.equal(w.cashTotals().balance, 6476);
   w.setPage('position');
   const screen = d.querySelector('#page-content').textContent;
-  assert.ok(screen.includes('5,047 ج'), 'Net position must equal 2,500 + 4,000 + 110 - 13 - 1,550.');
+  assert.ok(screen.includes('9,023 ج'), 'Net position must equal 6,476 ledger cash + 4,000 inventory + 110 receivable - 13 officer credit - 1,550 supplier debt.');
   assert.ok(screen.includes('1,563 ج'), 'Total liabilities must equal 13 officer credit + 1,550 supplier debt.');
+  assert.ok(screen.includes('6,476 ج'), 'Cash must come from the cashflow ledger.');
   assert.ok(screen.includes('1,550 ج'), 'Supplier debt must be visible.');
 });
 
-test('committee position without a recorded cash or stock value does not show a calculated net position', () => {
+test('committee position needs inventory but never asks for manual cash', () => {
   const c = committee();
-  const previousCash = c.positionCash;
-  const previousStock = c.positionStock;
-  c.positionCash = null;
   c.positionStock = null;
   w.setPage('position');
-  assert.ok(d.querySelector('#page-content').textContent.includes('أدخل الخزنة والجرد'));
-  c.positionCash = previousCash;
-  c.positionStock = previousStock;
-  w.setPage('meals');
+  const root = d.querySelector('#page-content');
+  assert.ok(root.textContent.includes('6,476 ج'), 'Ledger cash should remain visible without a saved inventory value.');
+  assert.ok(root.textContent.includes('أدخل قيمة الجرد'), 'The net position should ask only for the inventory value.');
+  assert.equal(root.querySelector('#position-save [name="positionCash"]'), null);
+  assert.ok(root.querySelector('.position-page-scroll'), 'The long position page should scroll inside its own container.');
+});
+
+test('committee auto-lock is five minutes and recognizes scroll activity', () => {
+  assert.match(app, /setTimeout\(\(\)=>lockCurrentSyncSession\(false\),300000\)/);
+  assert.match(app, /\['pointerdown','keydown','input','touchstart','change','wheel','scroll'\]/);
 });
 
 test('all operational screens render against the same live committee dataset', () => {

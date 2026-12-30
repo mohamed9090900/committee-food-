@@ -434,3 +434,15 @@
  .top-right-group .top-title{display:none}
  .sync-header-control{align-items:flex-start;min-width:92px}
 }
+
+
+/* الإصدار 2.9.0: تمرير شاشة موقف اللجنة وتصغير زر المزامنة */
+.position-page-scroll{max-height:calc(100vh - 240px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 4px 14px 0;scrollbar-gutter:stable}
+.sync-header-button{min-width:80px;min-height:30px;padding:5px 9px;border-radius:8px;font-size:11px;gap:5px}
+.sync-mini-logo{width:16px;height:16px;object-fit:contain;border-radius:4px;background:#fff;padding:1px;flex:0 0 auto}
+.sync-settings-help{margin:8px 0 12px;line-height:1.8;max-width:760px}
+@media(max-width:760px){
+ .position-page-scroll{max-height:calc(100dvh - 205px);padding-left:2px}
+ .sync-header-button{min-width:76px;min-height:29px;padding:5px 8px;font-size:10px}
+ .sync-mini-logo{width:15px;height:15px}
+}

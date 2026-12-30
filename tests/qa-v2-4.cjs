@@ -626,11 +626,12 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
-    check('Committee position calculates vault, inventory, officer balances and supplier liabilities', async () => {
+    check('Committee position derives cash from cashflow and shows petty cash', async () => {
       const c = w.activeCommittee(), [first, second] = c.officers, date = d.querySelector('#global-date').value;
       c.days = {};
       c.closingOfficerIds = [];
       c.cashMovements = [
+        { id:'pos-opening', date, type:'in', description:'رصيد افتتاحي', amount:3160 },
         { id:'pos-in-1', date, type:'in', description:'تحصيل أول', amount:60, officerId:first.id, officerName:first.name },
         { id:'pos-in-2', date, type:'in', description:'تحصيل ثاني', amount:80, officerId:second.id, officerName:second.name }
       ];
@@ -639,28 +640,39 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         { id:'pos-e1', batchId:'pos-b1', officerId:first.id, officerName:first.name, itemId:'qa-item-kilo', name:'دقيق اختبار QA', qty:1, totalQty:1, unit:'كيلو', unitPrice:100, lineTotal:100, officerShare:100 },
         { id:'pos-e2', batchId:'pos-b2', officerId:second.id, officerName:second.name, itemId:'qa-item-kilo', name:'دقيق اختبار QA', qty:1, totalQty:1, unit:'كيلو', unitPrice:55, lineTotal:55, officerShare:55 }
       );
-      c.purchases = [{ id:'pos-p1', date, supplier:'مورد اختبار', invoiceNo:'POS-1', total:2000, cashPaid:800, payments:[], lines:[] }];
-      c.positionCash = 2500; c.positionStock = 4000;
+      c.purchases = [{
+        id:'pos-p1', date, supplier:'مورد اختبار', invoiceNo:'POS-1', total:2000, cashPaid:800, payments:[],
+        lines:[
+          { id:'pos-petty', name:'نثريات نقل', qty:1, unit:'مرة', total:75, kind:'petty' },
+          { id:'pos-food', name:'مشتريات أخرى', qty:1, unit:'مرة', total:1925, kind:'item' }
+        ]
+      }];
+      c.positionCash = 99999;
+      c.positionStock = 4000;
       await w.save();
       click(w, '[data-page="position"]');
       const balance = w.committeePositionOfficerBalances(w.activeCommittee());
       expect(balance.totalDue === 40 && balance.totalCredit === 25, 'Officer receivable and payable totals must be calculated separately.');
       const content = d.querySelector('#page-content');
       expect(content.textContent.includes('موقف اللجنة'), 'The new position page must render.');
+      expect(content.textContent.includes('2,500 ج') && content.textContent.includes('4,000 ج') && content.textContent.includes('75 ج'), 'Cash must come from cashflow and petty cash from purchase lines.');
       expect(content.textContent.includes('40 ج') && content.textContent.includes('25 ج') && content.textContent.includes('1,200 ج'), 'The page must show officer balances and outstanding supplier debt.');
-      expect(content.textContent.includes('5,315 ج') && content.textContent.includes('1,225 ج'), 'Net position must be 5,315 and total liabilities must be 1,225.');
+      expect(content.textContent.includes('5,315 ج') && content.textContent.includes('1,225 ج'), 'Net position must use ledger cash and total liabilities.');
+      expect(!!content.querySelector('.position-page-scroll'), 'The position page must use its own scroll container.');
     });
-    check('Committee position inputs save the actual cash and one total inventory value', async () => {
+    check('Committee position saves inventory only and displays ledger cash automatically', async () => {
       const temp = createRuntime(), win = temp.w, doc = win.document;
       try {
         await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'position input test app');
+        const c = win.activeCommittee(), previousCash = c.positionCash, ledgerCash = win.cashTotals().balance;
         click(win, '[data-page="position"]');
-        fill(win, '#position-save [name="positionCash"]', '2500');
+        expect(!doc.querySelector('#position-save [name="positionCash"]'), 'Cash must not be manually editable on the position page.');
         fill(win, '#position-save [name="positionStock"]', '4000');
         await submit(win, '#position-save');
         const saved = active(state(win), temp.cId);
-        expect(saved.positionCash === 2500 && saved.positionStock === 4000, 'Cash and total inventory must persist as committee values.');
-        expect(doc.querySelector('#page-content').textContent.includes('2,500 ج') && doc.querySelector('#page-content').textContent.includes('4,000 ج'), 'The position summary must reflect the saved cash and inventory values.');
+        const formattedCash = Number(ledgerCash).toLocaleString('en-US', { maximumFractionDigits:2 }) + ' ج';
+        expect(saved.positionStock === 4000 && saved.positionCash === previousCash, 'Only the inventory value should be saved; the old cash field must remain untouched.');
+        expect(doc.querySelector('#page-content').textContent.includes(formattedCash) && doc.querySelector('#page-content').textContent.includes('4,000 ج'), 'The position summary must show current ledger cash and saved inventory.');
       } finally { win.close(); }
     });
     check('Officers are added automatically to closing after a saved meal', async () => {
