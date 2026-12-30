@@ -656,8 +656,9 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const content = d.querySelector('#page-content');
       expect(content.textContent.includes('موقف اللجنة'), 'The new position page must render.');
       expect(content.textContent.includes('2,500 ج') && content.textContent.includes('4,000 ج') && content.textContent.includes('75 ج'), 'Cash must come from cashflow and petty cash from purchase lines.');
-      expect(content.textContent.includes('40 ج') && content.textContent.includes('25 ج') && content.textContent.includes('1,200 ج'), 'The page must show officer balances and outstanding supplier debt.');
-      expect(content.textContent.includes('5,315 ج') && content.textContent.includes('1,225 ج'), 'Net position must use ledger cash and total liabilities.');
+      expect(content.textContent.includes('40 ج') && content.textContent.includes('115 ج') && content.textContent.includes('25 ج') && content.textContent.includes('1,200 ج'), 'The page must show the officer balance plus petty expenses as total receivables, officer payables and supplier debt.');
+      expect(content.textContent.includes('5,390 ج') && content.textContent.includes('1,225 ج'), 'Net position must include petty expenses in officer receivables without changing liabilities.');
+      expect(content.textContent.includes('مستحقات الضباط المسجلة') && content.textContent.includes('النثريات (توزيع خارجي)'), 'The receivables breakdown must show petty expenses as a separate non-distributed amount.');
       expect(!!content.querySelector('.position-page-scroll'), 'The position page must use its own scroll container.');
     });
     check('Committee position saves inventory only and displays ledger cash automatically', async () => {
