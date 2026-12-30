@@ -1,6 +1,6 @@
 /* GitHub Pages-compatible offline shell. Cache version changes with each release. */
-// Previous cache: committee-food-pages-2-9-0. This release invalidates it to refresh installed apps.
-const CACHE = 'committee-food-pages-2-9-1';
+// Previous cache: committee-food-pages-2-9-1. This release refreshes installed apps.
+const CACHE = 'committee-food-pages-2-9-2';
 const CORE = [
   './', './index.html', './styles.css', './sync-core.js', './app.js', './manifest.json',
   './assets/committee-logo.jpg', './assets/committee-logo.webp', './assets/officers.json', './assets/demo-data-v2.json'
