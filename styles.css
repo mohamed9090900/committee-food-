@@ -454,3 +454,8 @@
 .position-officer-receivables-scroll{max-height:260px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 .position-officer-receivables-scroll thead th{position:sticky;top:0;z-index:2}
 @media(max-width:420px){.position-officer-receivables-stat .position-officer-receivables-breakdown{gap:8px}.position-officer-receivables-breakdown b{font-size:12px}}
+
+/* v2.9.4: clarify the purchase item price currency */
+.money-input-wrap{display:flex;align-items:stretch;gap:6px;min-width:0;direction:ltr}
+.money-input-wrap input{flex:1 1 auto;width:1%;min-width:0}
+.money-input-currency{display:grid;place-items:center;min-width:46px;padding:0 9px;border:1px solid #dce3ec;border-radius:9px;background:#f5f7fa;color:#5c6878;font-size:12px;font-weight:800;white-space:nowrap}
