@@ -677,7 +677,7 @@ async function verifyOfflinePassword(code,password){
   if(actual.length!==expected.length)return false;let diff=0;for(let i=0;i<actual.length;i++)diff|=actual[i]^expected[i];return diff===0;
  }catch(e){return false}
 }
-async function updateSyncLastTime(){
+async async function updateSyncLastTime(){
  if(!db)return;const c=activeCommittee();
  let stamp=db.settings?.lastSyncAtByCommittee?.[c.id]||'';
  if(!stamp&&c.syncCode){const meta=await readSyncMeta(c.syncCode);stamp=meta?.lastSyncAt||''}
