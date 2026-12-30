@@ -392,3 +392,31 @@
 .petty-total-stat{appearance:none;-webkit-appearance:none;width:100%;text-align:right;cursor:pointer;font:inherit;color:var(--ink);border:1px solid var(--line)}
 .petty-total-stat:hover{border-color:#b8c8dc;background:#f9fbfd}
 .invoice-photo-preview{display:block;max-width:100%;max-height:72vh;object-fit:contain;margin:8px auto;border:1px solid var(--line);border-radius:10px}
+
+/* v2.8.0 layout refinements */
+.sync-header-control{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:102px}
+.sync-header-button{min-width:96px;min-height:38px;font-weight:700;box-shadow:0 2px 6px rgba(22,36,59,.12)}
+.sync-last-time{display:block;font-size:10px;color:var(--muted);white-space:nowrap;line-height:1.35}
+.attestation-list-scroll{max-height:280px;overflow-y:auto;overflow-x:hidden}
+.attestation-table{width:100%;min-width:0!important;table-layout:fixed}
+.attestation-table th,.attestation-table td{white-space:normal;padding:8px 5px;font-size:11px;overflow-wrap:anywhere}
+.attestation-table th:nth-child(1){width:34%}
+.attestation-table th:nth-child(2){width:18%}
+.attestation-table th:nth-child(3){width:29%}
+.attestation-table th:nth-child(4){width:19%}
+.settings-items-table-wrap{max-width:100%;overflow-x:hidden;overflow-y:visible}
+.settings-items-table{width:100%;min-width:0!important;table-layout:fixed}
+.settings-items-table th,.settings-items-table td{white-space:normal;padding:7px 5px;font-size:11px;overflow-wrap:anywhere}
+.settings-items-table th:nth-child(1){width:38%}
+.settings-items-table th:nth-child(2){width:22%}
+.settings-items-table th:nth-child(3){width:24%}
+.settings-items-table th:nth-child(4){width:16%}
+.petty-total-stat{appearance:none;-webkit-appearance:none;width:100%;text-align:right;cursor:pointer;font:inherit;color:var(--ink);border:1px solid var(--line)}
+.petty-total-stat:hover{border-color:#b8c8dc;background:#f9fbfd}
+.invoice-photo-preview{display:block;max-width:100%;max-height:72vh;object-fit:contain;margin:8px auto;border:1px solid var(--line);border-radius:10px}
+@media(max-width:760px){
+ .sync-header-control{min-width:94px}
+ .sync-last-time{font-size:9px}
+ .attestation-table th,.attestation-table td{padding:7px 3px;font-size:10px}
+ .settings-items-table th,.settings-items-table td{padding:6px 3px;font-size:10px}
+}
