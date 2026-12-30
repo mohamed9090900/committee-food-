@@ -702,6 +702,8 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       try {
         await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'cash attestation test app');
         click(win, '[data-page="cash"]');
+        const summaryCards = doc.querySelector('#page-content .grid.four');
+        expect(summaryCards?.lastElementChild?.classList.contains('cash-balance-highlight'), 'The current balance must appear at the far-left end of the RTL summary cards.');
         const initialRows = [...doc.querySelectorAll('[data-attestation-row]')];
         expect(initialRows.length === win.activeCommittee().officers.length, 'The attestation ledger must list every committee officer, including officers with no deposits.');
         fill(win, '#cash-movement-add [name="description"]', 'تصديق باسم جديد');
