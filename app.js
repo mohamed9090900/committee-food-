@@ -472,7 +472,7 @@ function renderSyncSettingsPanel(c){
  const linked=!!c.syncCode,unlocked=syncUnlockedCommitteeId===c.id;
  let detail=linked?('<p>كود اللجنة</p><div class="sync-code-value"><code>'+esc(c.syncCode)+'</code><button type="button" class="btn small secondary" data-sync-action="copy-code">نسخ الكود</button></div><p class="muted">'+(unlocked?'اللجنة مفتوحة على هذا الجهاز.':'اللجنة مقفولة وتحتاج كلمة المرور عند فتحها.')+'</p>'):'<p class="muted">اللجنة غير مرتبطة بالسحابة. اضغط «مزامنة» لإنشاء كلمة مرور وكود أو للانضمام إلى لجنة موجودة.</p>';
  let actions=linked&&unlocked?'<div class="actions"><button type="button" class="btn primary" id="sync-settings-run">مزامنة</button><button type="button" class="btn" data-sync-action="lock-current">قفل اللجنة</button></div>':'';
- let lastSync=linked?'<div class="status-line" id="sync-last-time">آخر مزامنة: جارٍ الفحص</div>':'';
+ let lastSync=linked?'<div class="status-line sync-last-time">آخر مزامنة: جارٍ الفحص</div>':'';
  return '<section class="panel sync-settings-panel"><div class="panel-title"><h3>مزامنة الأجهزة</h3><small>'+(linked?'مرتبطة':'غير مرتبطة')+'</small></div>'+detail+actions+lastSync+'</section>';
 }
 function openSyncDialog(){
@@ -678,10 +678,11 @@ async function verifyOfflinePassword(code,password){
  }catch(e){return false}
 }
 async function updateSyncLastTime(){
- const el=$('#sync-last-time');if(!el||!db)return;const c=activeCommittee();
+ if(!db)return;const c=activeCommittee();
  let stamp=db.settings?.lastSyncAtByCommittee?.[c.id]||'';
  if(!stamp&&c.syncCode){const meta=await readSyncMeta(c.syncCode);stamp=meta?.lastSyncAt||''}
- if(el.isConnected&&activeCommittee().id===c.id)el.textContent='آخر مزامنة: '+(stamp?formatDate(stamp):'لم تتم بعد');
+ const label='آخر مزامنة: '+(stamp?formatDate(stamp):'لم تتم بعد');
+ if(activeCommittee().id===c.id)$('.sync-last-time').forEach(el=>{if(el.isConnected)el.textContent=label});
 }
 
 function showPettyBreakdown(){
