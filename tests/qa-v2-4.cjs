@@ -713,7 +713,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         const officer = c.officers.find(x => x.name === 'ضابط جديد للاختبار');
         const movement = c.cashMovements.find(x => x.description === 'تصديق باسم جديد');
         expect(officer && movement && movement.officerId === officer.id, 'Typing a new name on an incoming movement must create and link that officer.');
-        expect(doc.querySelector('[data-attestation-row="' + officer.name + '"]') === null, 'Attestation search keys must use normalized officer names.');
+        expect(doc.querySelector('[data-attestation-row="' + officer.name + '"]'), 'The new officer must appear in the attestation ledger.');
         fill(win, '#attestation-search', 'ضابط جديد للاختبار');
         const visible = [...doc.querySelectorAll('[data-attestation-row]')].filter(row => row.style.display !== 'none');
         expect(visible.length === 1 && visible[0].textContent.includes('35'), 'Search must isolate the matching officer and show the amount collected.');
