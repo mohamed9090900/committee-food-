@@ -383,3 +383,12 @@
 .sync-dialog-divider{height:1px;background:var(--line);margin:20px 0}
 .sync-conflict-list{direction:ltr;text-align:left;max-height:160px;overflow:auto;padding:10px 30px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;font-size:11px}
 @media(max-width:760px){.top-controls{gap:6px;flex-wrap:wrap}.sync-header-button{padding:8px 9px;font-size:11px}.committee-select select,.date-control input{min-width:115px}}
+
+
+/* v2.8.0 responsive ledgers and invoice photo preview */
+.settings-items-table-wrap,.attestation-list-scroll{max-height:320px;overflow:auto}
+.settings-items-table-wrap thead th,.attestation-table thead th{position:sticky;top:0;z-index:2;background:#f5f7fa}
+.attestation-table{min-width:560px}
+.petty-total-stat{appearance:none;-webkit-appearance:none;width:100%;text-align:right;cursor:pointer;font:inherit;color:var(--ink);border:1px solid var(--line)}
+.petty-total-stat:hover{border-color:#b8c8dc;background:#f9fbfd}
+.invoice-photo-preview{display:block;max-width:100%;max-height:72vh;object-fit:contain;margin:8px auto;border:1px solid var(--line);border-radius:10px}
