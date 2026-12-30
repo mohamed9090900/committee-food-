@@ -682,7 +682,7 @@ async function updateSyncLastTime(){
  let stamp=db.settings?.lastSyncAtByCommittee?.[c.id]||'';
  if(!stamp&&c.syncCode){const meta=await readSyncMeta(c.syncCode);stamp=meta?.lastSyncAt||''}
  const label='آخر مزامنة: '+(stamp?formatDate(stamp):'لم تتم بعد');
- if(activeCommittee().id===c.id)$('.sync-last-time').forEach(el=>{if(el.isConnected)el.textContent=label});
+ if(activeCommittee().id===c.id)$$('.sync-last-time').forEach(el=>{if(el.isConnected)el.textContent=label});
 }
 
 function showPettyBreakdown(){
