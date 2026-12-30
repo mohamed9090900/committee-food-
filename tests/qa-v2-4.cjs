@@ -793,6 +793,33 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
+
+    check('A closed linked committee can be reopened with its password and edited', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'closed committee unlock test app');
+        const { webcrypto } = require('node:crypto');
+        const { TextEncoder } = require('node:util');
+        Object.defineProperty(win, 'crypto', { value:webcrypto, configurable:true });
+        win.TextEncoder = TextEncoder;
+        const c = win.activeCommittee(), code = 'BCDEFGHJKLMNPQR2';
+        c.syncCode = code;
+        c.status = 'closed';
+        await win.saveOfflinePassword(code, 'archive-password');
+        await win.save();
+        win.render();
+        expect(doc.querySelector('#sync-unlock-open'), 'A closed linked committee must require its committee password before editing.');
+        await win.unlockCommitteeSync('archive-password');
+        click(win, '[data-page="settings"]');
+        const addForm = get(doc.querySelector('#officer-add'));
+        expect([...addForm.querySelectorAll('input,button')].every(x => !x.disabled), 'The archived committee form must be enabled after password unlock.');
+        fill(win, '#officer-add [name="name"]', 'ضابط لجنة مؤرشفة');
+        fill(win, '#officer-add [name="rank"]', 'رائد');
+        await submit(win, '#officer-add');
+        expect(win.activeCommittee().officers.some(x => x.name === 'ضابط لجنة مؤرشفة'), 'The unlocked archived committee must accept and save edits.');
+      } finally { win.close(); }
+    });
+
     let failed = 0;
     for (const item of checks) {
       try { await item.fn(); process.stdout.write('PASS ' + item.name + '\n'); }
