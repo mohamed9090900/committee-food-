@@ -696,6 +696,130 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
+
+    check('Cash attestations list every officer and accept a newly typed officer name', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'cash attestation test app');
+        click(win, '[data-page="cash"]');
+        const initialRows = [...doc.querySelectorAll('[data-attestation-row]')];
+        expect(initialRows.length === win.activeCommittee().officers.length, 'The attestation ledger must list every committee officer, including officers with no deposits.');
+        fill(win, '#cash-movement-add [name="description"]', 'تصديق باسم جديد');
+        fill(win, '#cash-movement-add [name="officerName"]', 'ضابط جديد للاختبار');
+        fill(win, '#cash-movement-add [name="amount"]', '35');
+        doc.querySelector('#cash-movement-add [name="type"]').value = 'in';
+        await submit(win, '#cash-movement-add');
+        const c = active(state(win), temp.cId);
+        const officer = c.officers.find(x => x.name === 'ضابط جديد للاختبار');
+        const movement = c.cashMovements.find(x => x.description === 'تصديق باسم جديد');
+        expect(officer && movement && movement.officerId === officer.id, 'Typing a new name on an incoming movement must create and link that officer.');
+        expect(doc.querySelector('[data-attestation-row="' + officer.name + '"]'), 'The new officer must appear in the attestation ledger.');
+        fill(win, '#attestation-search', 'ضابط جديد للاختبار');
+        const visible = [...doc.querySelectorAll('[data-attestation-row]')].filter(row => row.style.display !== 'none');
+        expect(visible.length === 1 && visible[0].textContent.includes('35'), 'Search must isolate the matching officer and show the amount collected.');
+      } finally { win.close(); }
+    });
+
+    check('Petty cash summary opens its detailed invoice breakdown', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'petty breakdown test app');
+        const c = win.activeCommittee();
+        c.purchases.push({
+          id:'qa-petty-invoice',date:doc.querySelector('#global-date').value,supplier:'مورد اختبار النثريات',
+          invoiceNo:'PETTY-QA',lines:[{id:'qa-petty-line',name:'مصروف نقل',qty:1,unit:'مرة',total:45,kind:'petty'}],
+          total:45,cashPaid:45,credit:0,payments:[]
+        });
+        await win.save();
+        click(win, '[data-page="purchases"]');
+        click(win, '[data-action="petty-total-details"]');
+        const modal = doc.querySelector('#modal-root');
+        expect(modal.textContent.includes('مصروف نقل') && modal.textContent.includes('مورد اختبار النثريات'), 'The petty summary must show the item and invoice supplier.');
+        expect(modal.textContent.includes('45 ج'), 'The petty breakdown must retain the item amount.');
+      } finally { win.close(); }
+    });
+
+    check('Invoice photos can be compressed, stored and previewed from the invoice list', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'invoice photo test app');
+        win.URL.createObjectURL = () => 'blob:qa-image';
+        win.URL.revokeObjectURL = () => {};
+        win.Image = class {
+          constructor(){ this.naturalWidth=900; this.naturalHeight=700; }
+          set src(value){ this._src=value; setTimeout(()=>this.onload && this.onload(),0); }
+          get src(){ return this._src; }
+        };
+        win.HTMLCanvasElement.prototype.getContext = () => ({ fillRect(){}, drawImage(){}, set fillStyle(value){} });
+        win.HTMLCanvasElement.prototype.toDataURL = () => 'data:image/jpeg;base64,' + 'A'.repeat(2000);
+        const photo = await win.compressInvoicePhoto(new win.File(['test'], 'receipt.png', {type:'image/png'}));
+        expect(photo.startsWith('data:image/jpeg;base64,'), 'The photo must be converted to a compressed JPEG data URL.');
+        const c = win.activeCommittee();
+        let invoice = c.purchases[0];
+        if (!invoice) {
+          invoice = {id:'qa-photo-invoice',date:doc.querySelector('#global-date').value,supplier:'مورد الصورة',invoiceNo:'PHOTO-QA',lines:[{id:'qa-photo-line',name:'اختبار',qty:1,unit:'مرة',total:10}],total:10,cashPaid:10,payments:[]};
+          c.purchases.push(invoice);
+        }
+        invoice.photoData = photo;
+        await win.save();
+        click(win, '[data-page="purchases"]');
+        click(win, '[data-action="view-invoice-photo"][data-id="' + invoice.id + '"]');
+        const image = doc.querySelector('#modal-root .invoice-photo-preview');
+        expect(image && image.getAttribute('src') === photo, 'The invoice list action must open the saved receipt image.');
+      } finally { win.close(); }
+    });
+
+    check('A linked committee opens offline after first online password verification and locks on command', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'offline unlock test app');
+        const { webcrypto } = require('node:crypto');
+        const { TextEncoder } = require('node:util');
+        Object.defineProperty(win, 'crypto', { value:webcrypto, configurable:true });
+        win.TextEncoder = TextEncoder;
+        const c = win.activeCommittee(), code = 'ABCDEFGHJKLMNPQR';
+        c.syncCode = code;
+        await win.saveOfflinePassword(code, 'qa-password');
+        let networkCalls = 0;
+        win.fetch = async () => { networkCalls++; throw new Error('offline'); };
+        let wrongRejected = false;
+        try { await win.unlockCommitteeSync('incorrect'); } catch (_) { wrongRejected = true; }
+        expect(wrongRejected, 'A wrong locally stored password must be rejected.');
+        await win.unlockCommitteeSync('qa-password');
+        expect(networkCalls === 0, 'A verified password must unlock the local committee without a network request.');
+        expect(!doc.querySelector('#sync-unlock-open'), 'Successful offline unlock must open the committee screen.');
+        win.lockCurrentSyncSession();
+        expect(doc.querySelector('#sync-unlock-open'), 'Locking must return to the committee password screen.');
+      } finally { win.close(); }
+    });
+
+
+    check('A closed linked committee can be reopened with its password and edited', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'closed committee unlock test app');
+        const { webcrypto } = require('node:crypto');
+        const { TextEncoder } = require('node:util');
+        Object.defineProperty(win, 'crypto', { value:webcrypto, configurable:true });
+        win.TextEncoder = TextEncoder;
+        const c = win.activeCommittee(), code = 'BCDEFGHJKLMNPQR2';
+        c.syncCode = code;
+        c.status = 'closed';
+        await win.saveOfflinePassword(code, 'archive-password');
+        await win.save();
+        win.render();
+        expect(doc.querySelector('#sync-unlock-open'), 'A closed linked committee must require its committee password before editing.');
+        await win.unlockCommitteeSync('archive-password');
+        click(win, '[data-page="settings"]');
+        const addForm = get(doc.querySelector('#officer-add'));
+        expect([...addForm.querySelectorAll('input,button')].every(x => !x.disabled), 'The archived committee form must be enabled after password unlock.');
+        fill(win, '#officer-add [name="name"]', 'ضابط لجنة مؤرشفة');
+        fill(win, '#officer-add [name="rank"]', 'رائد');
+        await submit(win, '#officer-add');
+        expect(win.activeCommittee().officers.some(x => x.name === 'ضابط لجنة مؤرشفة'), 'The unlocked archived committee must accept and save edits.');
+      } finally { win.close(); }
+    });
+
     let failed = 0;
     for (const item of checks) {
       try { await item.fn(); process.stdout.write('PASS ' + item.name + '\n'); }
