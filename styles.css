@@ -577,7 +577,7 @@
 
 
 
-/* v2.10.2: consolidated visual refinements for meal entry and shift controls */
+/* v2.10.3: two-button shift controls and final meal workspace refinement */
 input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"]),
 select,
 textarea{
@@ -646,9 +646,10 @@ textarea:focus{
  color:#fff;
 }
 
-/* Put all three shift-management actions inside one visible frame. */
+/* Keep the two remaining shift actions together in one clear frame. */
 .shift-roster-actions{
  display:grid;
+ grid-template-columns:1fr;
  gap:8px;
  margin-top:12px;
  padding:9px;
@@ -656,37 +657,28 @@ textarea:focus{
  border-radius:11px;
  background:#f0f3f7;
 }
-.shift-roster-actions .actions{
- display:grid;
- grid-template-columns:1fr;
- gap:7px;
-}
 .meal-people-panel .shift-roster-actions .btn{
  width:100%;
- min-height:37px;
- padding:7px 9px;
- border:1px solid #9eabbc;
+ min-height:39px;
+ padding:8px 10px;
+ border:1px solid #374151;
  border-radius:8px;
- background:#fff;
- color:#111827;
+ background:#4b5563;
+ color:#fff;
  font-size:11px;
  font-weight:700;
- line-height:1.45;
+ line-height:1.5;
  text-align:center;
  white-space:normal;
 }
 .meal-people-panel .shift-roster-actions .btn:hover{
- border-color:#64748b;
- background:#e8edf3;
- color:#111827;
+ border-color:#1f2937;
+ background:#374151;
+ color:#fff;
 }
 .meal-people-panel .shift-roster-actions .btn:focus-visible{
- outline:3px solid rgba(214,173,85,.45);
+ outline:3px solid rgba(214,173,85,.55);
  outline-offset:2px;
-}
-.meal-people-panel .shift-roster-actions .shift-roster-manage{
- border-color:#8798ad;
- background:#fff;
 }
 
 /* A soft blue-gray surface replaces the stark white lunch workspace. */
