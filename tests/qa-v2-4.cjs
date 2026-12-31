@@ -947,6 +947,20 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
+    check('2.10.1 shift roster panel matches sidebar navy while retaining readable officer cards', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), '2.10.1 sidebar-colored roster panel');
+        const panel = get(doc.querySelector('.meal-people-panel'), 'The shift roster panel must remain present.');
+        expect(cssSource.includes('.sidebar{width:248px;background:var(--navy)'), 'The sidebar must retain the reference navy color.');
+        expect(cssSource.includes('.meal-people-panel{') && cssSource.includes('background:var(--navy)'), 'The entire shift roster panel must use the same navy background as the sidebar.');
+        expect(cssSource.includes('.meal-people-panel>.panel-title h3{') && cssSource.includes('color:#fff'), 'The panel heading must remain readable on the dark background.');
+        expect(cssSource.includes('.meal-people-panel .meal-people-list .officer-chip{') && cssSource.includes('background:#fff'), 'Officer cards must remain white and readable on the dark panel.');
+        expect(cssSource.includes('.meal-people-panel .meal-people-list .officer-chip.selected{') && cssSource.includes('border-color:#d6ad55'), 'The selected officer must retain a distinct selected state.');
+        expect(panel.querySelector('#shift-search') && panel.querySelector('.meal-people-list .officer-chip'), 'Search and officer cards must remain inside the panel.');
+      } finally { win.close(); }
+    });
+
     let failed = 0;
     for (const item of checks) {
       try { await item.fn(); process.stdout.write('PASS ' + item.name + '\n'); }
