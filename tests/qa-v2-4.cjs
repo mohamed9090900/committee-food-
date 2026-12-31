@@ -918,6 +918,19 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
+    check('2.9.9 entire shift roster panel uses a blue background and separates officer cards', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), '2.9.9 blue shift panel');
+        const panel = get(doc.querySelector('.meal-people-panel'), 'The shift roster panel must remain present.');
+        expect(panel.querySelector('.panel-title') && panel.querySelector('#shift-search') && panel.querySelector('.meal-people-list'), 'Panel heading, search and officer list must stay inside the highlighted panel.');
+        expect(cssSource.includes('.meal-people-panel{') && cssSource.includes('background:var(--blue-soft)'), 'The full shift roster panel must use the existing blue-soft palette.');
+        expect(cssSource.includes('border:1.5px solid #bfd0e5') && cssSource.includes('inset 0 3px 0 var(--blue)'), 'The full panel must have a visible border and blue top accent.');
+        expect(cssSource.includes('.meal-people-panel .meal-people-list .officer-chip{') && cssSource.includes('background:#fff'), 'Individual officer cards must remain distinct against the blue panel.');
+        expect(panel.textContent.includes('ضباط الشيفت'), 'The panel must retain its shift roster heading.');
+      } finally { win.close(); }
+    });
+
     let failed = 0;
     for (const item of checks) {
       try { await item.fn(); process.stdout.write('PASS ' + item.name + '\n'); }
