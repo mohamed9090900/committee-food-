@@ -931,6 +931,22 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
+    check('2.10.0 global form outlines, gray page background and darker shift panel are applied', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), '2.10.0 visual contrast test');
+        expect(cssSource.includes('--bg:#e9edf2'), 'The application background must use the new light gray tone.');
+        expect(cssSource.includes('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"])'), 'The global input selector must cover normal text, number, search, date and password fields.');
+        expect(cssSource.includes('border:2px solid #a8b6c7'), 'Normal fields must use a visible 2px outline.');
+        expect(cssSource.includes('border-color:#426fae') && cssSource.includes('rgba(66,111,174,.16)'), 'Focused fields must strengthen their border and focus ring.');
+        expect(cssSource.includes('.meal-people-panel{') && cssSource.includes('background:#cbd8e8'), 'The full shift roster panel must use a darker blue than the previous version.');
+        expect(cssSource.includes('border:2px solid #91a8c6'), 'The darker shift panel must also have a defined outline.');
+        const panel = get(doc.querySelector('.meal-people-panel'));
+        expect(panel.querySelector('#shift-search') && panel.querySelector('.meal-people-list .officer-chip'), 'Search and officer cards must remain visible inside the shift panel.');
+        expect(panel.querySelector('.meal-people-list .officer-chip').classList.contains('officer-chip'), 'Individual officer cards must retain their own boundaries.');
+      } finally { win.close(); }
+    });
+
     let failed = 0;
     for (const item of checks) {
       try { await item.fn(); process.stdout.write('PASS ' + item.name + '\n'); }
