@@ -835,6 +835,69 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
+    check('2.9.7 purchase suggestions, cumulative quantity, draft editing and closing search work without changing saved invoices', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), '2.9.7 targeted regression app');
+        const c = win.activeCommittee();
+        const savedCount = c.purchases.length;
+        const firstName = c.officers[0].name;
+        const secondName = c.officers[1].name;
+        c.purchases.push({
+          id: 'qa-history-suggestions', date: '2026-12-30', supplier: 'QA',
+          invoiceNo: 'QA-SUGGEST', lines: [
+            { id: 'qa-suggest-1', name: 'لبن كامل', qty: 1, unit: c.units[0], total: 20, kind: 'item' },
+            { id: 'qa-suggest-2', name: 'لَبَن كامل', qty: 1, unit: c.units[0], total: 20, kind: 'item' }
+          ], total: 40, cashPaid: 40, credit: 0, payments: []
+        });
+        click(win, '[data-page="purchases"]');
+        await sleep(20);
+        const nameInput = get(doc.querySelector('#purchase-line-add [name="name"]'));
+        const options = [...doc.querySelectorAll('#purchase-line-name-options option')].map(x => x.value);
+        expect(options.includes('لبن كامل'), 'Historic invoice item names must appear as suggestions.');
+        expect(options.filter(x => win.norm(x) === win.norm('لبن كامل')).length === 1, 'Suggestion names must be deduplicated using normalized text.');
+        expect(nameInput.getAttribute('list') === 'purchase-line-name-options', 'Suggestion list must be connected to the free-text name input.');
+        const qty = get(doc.querySelector('#purchase-line-qty'));
+        expect(qty.value === '', 'Purchase quantity must start empty.');
+        const shortcut = get(doc.querySelector('#purchase-qty-shortcuts [data-value="1"]'));
+        click(win, '#purchase-qty-shortcuts [data-value="1"]');
+        click(win, '#purchase-qty-shortcuts [data-value="1"]');
+        click(win, '#purchase-qty-shortcuts [data-value="1"]');
+        expect(qty.value === '3', 'Three presses on the 1 shortcut must accumulate to quantity 3.');
+        fill(win, '#purchase-line-add [name="name"]', 'بند اختبار جديد');
+        fill(win, '#purchase-line-add [name="total"]', '30');
+        await submit(win, '#purchase-line-add');
+        expect(doc.querySelectorAll('.purchase-draft-card').length === 1, 'The entered item must be added to the current unsaved invoice.');
+        click(win, '[data-action="edit-purchase-draft-line"][data-index="0"]');
+        expect(doc.querySelector('#purchase-draft-line-edit'), 'Each draft line must open its own edit form.');
+        fill(win, '#purchase-draft-line-edit [name="name"]', 'بند بعد التعديل');
+        fill(win, '#purchase-draft-line-edit [name="qty"]', '4');
+        fill(win, '#purchase-draft-line-edit [name="total"]', '77.5');
+        const unit = doc.querySelector('#purchase-draft-line-edit [name="unit"]');
+        expect(unit && unit.options.length > 0, 'Draft edit must expose the committee units.');
+        unit.value = unit.options[0].value;
+        doc.querySelector('#purchase-draft-line-edit [name="kind"]').value = 'petty';
+        await submit(win, '#purchase-draft-line-edit');
+        const card = get(doc.querySelector('.purchase-draft-card'));
+        expect(card.textContent.includes('بند بعد التعديل') && card.textContent.includes('نثريات'), 'Draft edits must save the name and petty-cash type.');
+        expect(card.textContent.includes('4') && card.textContent.includes('77.5'), 'Draft edits must save the quantity and line total.');
+        expect(c.purchases.length === savedCount + 1 && c.purchases.find(x => x.id === 'qa-history-suggestions').lines[0].name === 'لبن كامل', 'Editing an unsaved line must not alter historic saved invoices.');
+        c.closingOfficerIds = [c.officers[0].id, c.officers[1].id];
+        click(win, '[data-page="closing"]');
+        await sleep(20);
+        const rows = [...doc.querySelectorAll('.closing-table tbody tr')];
+        expect(rows.length === 2, 'Closing accounts must show the committee officers added for this test.');
+        fill(win, '#closing-officer-search', firstName);
+        const visible = [...doc.querySelectorAll('.closing-table tbody tr')].filter(row => !row.hidden);
+        expect(visible.length === 1 && win.norm(visible[0].cells[0].textContent).includes(win.norm(firstName)), 'Closing search must isolate the matching officer in the accounts table.');
+        expect([...doc.querySelectorAll('.closing-table tbody tr')].filter(row => !row.hidden).every(row => row.closest('.closing-table')), 'Closing search must stay scoped to the accounts ledger.');
+        fill(win, '#closing-officer-search', '');
+        expect([...doc.querySelectorAll('.closing-table tbody tr')].filter(row => !row.hidden).length === 2, 'Clearing closing search must restore every account row.');
+        expect(cssSource.includes('.shift-layout .field input') && cssSource.includes('.shift-layout .item-search-control') && cssSource.includes('.shift-layout .meal-quantity-field'), 'Meal field boundaries must be explicitly styled for the entry forms.');
+        expect(secondName !== firstName, 'The QA fixture must use distinct officer names.');
+      } finally { win.close(); }
+    });
+
     let failed = 0;
     for (const item of checks) {
       try { await item.fn(); process.stdout.write('PASS ' + item.name + '\n'); }
