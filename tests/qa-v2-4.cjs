@@ -522,6 +522,41 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(cssSource.includes('.settings-officer-table-wrap{max-height:260px;overflow:auto'), 'Officer list must use a capped scrollable height.');
       expect(roster.querySelector('#officer-add') && roster.querySelector('#officer-search'), 'Adding and searching officers must stay available.');
     });
+    check('2.10.4 officer names reject duplicates even when Arabic word spacing differs', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'officer name validation screen');
+        const c = win.activeCommittee();
+        c.officers.push({ id: 'qa-officer-abdelnasser', name: 'عبدالناصر', rank: 'رائد', active: true });
+        await win.save();
+        click(win, '[data-page="settings"]');
+        const roster = get(doc.querySelector('.settings-officers-panel'), 'Officer settings must be available.');
+        roster.open = true;
+        const before = c.officers.length;
+        fill(win, '#officer-add [name="name"]', 'عبد الناصر');
+        fill(win, '#officer-add [name="rank"]', 'مقدم');
+        await submit(win, '#officer-add');
+        expect(win.activeCommittee().officers.length === before, 'Adding عبد الناصر must be rejected when عبدالناصر already exists.');
+        expect(doc.querySelector('#officer-add'), 'The add form must remain available after rejecting a duplicate.');
+        fill(win, '#officer-add [name="name"]', 'عبدالناصر محمد');
+        fill(win, '#officer-add [name="rank"]', 'مقدم');
+        await submit(win, '#officer-add');
+        expect(win.activeCommittee().officers.some(o => o.name === 'عبدالناصر محمد'), 'A distinct extended name must be accepted.');
+        const editable = win.activeCommittee().officers.find(o => o.id === win.activeCommittee().officers[0].id);
+        click(win, '[data-action="edit-officer"][data-id="' + editable.id + '"]');
+        expect(doc.querySelector('#officer-edit'), 'Officer edit form must open.');
+        fill(win, '#officer-edit [name="name"]', 'عبد الناصر');
+        await submit(win, '#officer-edit');
+        expect(doc.querySelector('#officer-edit'), 'Duplicate edits must leave the edit form open.');
+        expect(win.activeCommittee().officers.find(o => o.id === editable.id).name !== 'عبد الناصر', 'Editing another officer to a spaced duplicate must be rejected.');
+        fill(win, '#officer-edit [name="name"]', 'اسم اختبار مميز');
+        await submit(win, '#officer-edit');
+        expect(win.activeCommittee().officers.find(o => o.id === editable.id).name === 'اسم اختبار مميز', 'A unique edited name must be accepted.');
+        const found = win.getOrCreateOfficer('عبد الناصر');
+        expect(found && found.id === 'qa-officer-abdelnasser', 'Name entry through a cash movement must reuse the existing officer despite spacing differences.');
+      } finally { win.close(); }
+    });
+
     check('The debt tile opens outstanding supplier invoice details', async () => {
       click(w, '[data-page="cash"]');
       await sleep(20);
