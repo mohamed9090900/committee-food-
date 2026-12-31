@@ -898,6 +898,26 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
+    check('2.9.8 shift roster officer cards are distinct and selected state stays in sync', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), '2.9.8 shift roster card test');
+        const first = get(doc.querySelector('.meal-people-list .officer-chip'), 'The shift roster must render an officer card.');
+        const officerId = first.dataset.id;
+        const wasSelected = first.classList.contains('selected');
+        expect(!!officerId && first.querySelectorAll('span').length >= 2, 'Officer cards must retain the name, selection mark and officer ID.');
+        expect(cssSource.includes('.meal-people-list .officer-chip{') && cssSource.includes('.meal-people-list .officer-chip.selected{'), 'Roster cards and their selected state must have dedicated styles.');
+        expect(cssSource.includes('.meal-people-list .officer-chip>span:first-child') && cssSource.includes('.meal-people-list .officer-chip .rank'), 'Selection mark and rank must remain visually separated from the name.');
+        click(win, '.meal-people-list .officer-chip[data-id="' + officerId + '"]');
+        const updated = get(doc.querySelector('.meal-people-list .officer-chip[data-id="' + officerId + '"]'));
+        expect(updated.classList.contains('selected') !== wasSelected, 'Clicking an officer must toggle the selected card state.');
+        click(win, '.meal-people-list .officer-chip[data-id="' + officerId + '"]');
+        const restored = get(doc.querySelector('.meal-people-list .officer-chip[data-id="' + officerId + '"]'));
+        expect(restored.classList.contains('selected') === wasSelected, 'Toggling the officer again must restore the original selection state.');
+        expect(cssSource.includes('.shift-roster-option:focus-within'), 'Officer names in the roster editor must also have a clear keyboard focus state.');
+      } finally { win.close(); }
+    });
+
     let failed = 0;
     for (const item of checks) {
       try { await item.fn(); process.stdout.write('PASS ' + item.name + '\n'); }
