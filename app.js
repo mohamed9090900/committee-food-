@@ -1,7 +1,7 @@
 /* نظام إدارة لجنة الطعام - الإصدار 2.9.4
    تسجيل وجبات واستهلاك + مشتريات + صادر ووارد. لا مخزون ولا جرد ولا حسابات ضباط.
 */
-const APP_VERSION='2.9.4-purchase-price-currency';
+const APP_VERSION='2.9.5-multiple-invoice-photos';
 const STORE_KEY='food-committee-v2-demo-data';
 const RECOVERY_KEY_PREFIX=STORE_KEY+'-recovery-';
 const DB_NAME='food-committee-v2-demo-local';
@@ -305,7 +305,7 @@ function renderPurchaseLineRows(){const lines=purchaseDraft.lines;if(!lines.leng
 function renderPurchases(){const c=activeCommittee(),purchaseDefaultUnit=c.units.includes('مرة')?'مرة':(c.units[0]||'قطعة'),total=purchaseDraft.lines.reduce((s,x)=>s+n(x.total),0),allTotal=c.purchases.reduce((s,p)=>s+n(p.total),0),pettyTotal=c.purchases.reduce((s,p)=>s+(p.lines||[]).filter(l=>l.kind==='petty').reduce((a,l)=>a+n(l.total),0),0);return `<div class="page-head"><div><h2>المشتريات</h2><p>سجّل الفواتير والنثريات في نفس الفاتورة، من غير مخزون.</p></div></div><div class="grid two" style="margin-bottom:14px"><div class="stat"><label>إجمالي تكلفة الفواتير</label><strong>${money(allTotal+total)}</strong></div><button type="button" class="stat petty-total-stat" data-action="petty-total-details"><label>إجمالي النثريات</label><strong>${money(pettyTotal+purchaseDraft.lines.filter(x=>x.kind==='petty').reduce((a,x)=>a+n(x.total),0))}</strong><small>اضغط لعرض البنود</small></button></div>
 <section class="panel"><div class="panel-title"><h3>إضافة بند للفاتورة</h3><small>تقدر تكتب أي صنف أو خامة</small></div><form id="purchase-line-add" class="form-grid purchase-line-form"><div class="field span2"><label>اسم الصنف أو البند</label><input name="name" placeholder="مثال بانيه أو جبنة رومي أو نقل" required></div><div class="field"><label>الوحدة</label><select id="purchase-line-unit" name="unit">${unitOptions(purchaseDefaultUnit)}</select></div><div class="field"><label>الكمية</label><input id="purchase-line-qty" name="qty" type="number" min="0.001" step="0.001" value="1" required><div id="purchase-qty-shortcuts">${quantityShortcutsMarkup(c,purchaseDefaultUnit,'purchase-line-qty','set')}</div></div><div class="field"><label>إجمالي سعر البند</label><div class="money-input-wrap"><input name="total" type="number" min="0" step="0.01" required><span class="money-input-currency" aria-hidden="true">ج.م</span></div></div><div class="field"><label>نوع البند</label><select name="kind"><option value="item">مشتريات</option><option value="petty">نثريات</option></select></div><div class="field"><button class="btn secondary" type="submit">إضافة للفاتورة</button></div></form>${renderPurchaseLineRows()}<div class="stat" style="margin-top:12px"><label>إجمالي الفاتورة الحالية</label><strong>${money(total)}</strong></div>
 <form id="purchase-save" class="form-grid" style="margin-top:14px"><div class="field"><label>المورد</label><input name="supplier" placeholder="اسم المورد (اختياري)"></div><div class="field"><label>رقم الفاتورة</label><input name="invoiceNo" placeholder="رقم الفاتورة (اختياري)"></div><div class="field"><label>تاريخ الفاتورة</label><input name="date" type="date" value="${esc(selectedDate)}" required></div><div class="field"><label>المبلغ المدفوع فعليًا</label><input name="cashPaid" type="number" min="0" max="${total}" step="0.01" value="${total}" required></div><div class="field span3"><button class="btn primary" type="submit" ${!purchaseDraft.lines.length?'disabled':''}>حفظ الفاتورة وتسجيل المدفوع في الصادر</button></div></form></section>
-<section class="panel"><div class="panel-title"><h3>سجل الفواتير</h3><small>${c.purchases.length} فاتورة</small></div>${c.purchases.length?`<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>رقم الفاتورة</th><th>المورد</th><th>تفاصيل الأصناف</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th></th></tr></thead><tbody>${[...c.purchases].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{const paid=n(p.cashPaid)+(p.payments||[]).reduce((s,x)=>s+n(x.amount),0);const due=Math.max(0,n(p.total)-paid);return `<tr><td>${esc(p.date)}</td><td>${esc(p.invoiceNo||'—')}</td><td>${esc(p.supplier||'—')}</td><td>${invoiceDetailsMarkup(p)}</td><td>${money(p.total)}</td><td>${money(paid)}</td><td>${money(due)}</td><td><button class="icon-action" data-action="edit-purchase" data-id="${esc(p.id)}" title="تعديل الفاتورة" aria-label="تعديل الفاتورة">✎</button> ${due>0?`<button class="btn small" data-action="pay-invoice" data-id="${esc(p.id)}">تسجيل سداد</button>`:'<span class="pill approved">مسدد</span>'} ${(p.photoDataList?.length||p.photoData)?`<button type="button" class="btn small secondary" data-action="view-invoice-photo" data-id="${esc(p.id)}">عرض الصور (${p.photoDataList?.length||1})</button>`:""} <button type="button" class="btn small" data-action="attach-invoice-photo" data-id="${esc(p.id)}">إرفاق صورة</button> <button class="icon-action danger" data-action="delete-purchase" data-id="${esc(p.id)}" title="حذف" aria-label="حذف">×</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">لا توجد فواتير مسجلة.</div>'}</section>`}
+<section class="panel"><div class="panel-title"><h3>سجل الفواتير</h3><small>${c.purchases.length} فاتورة</small></div>${c.purchases.length?`<div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>رقم الفاتورة</th><th>المورد</th><th>تفاصيل الأصناف</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th></th></tr></thead><tbody>${[...c.purchases].sort((a,b)=>b.date.localeCompare(a.date)).map(p=>{const paid=n(p.cashPaid)+(p.payments||[]).reduce((s,x)=>s+n(x.amount),0);const due=Math.max(0,n(p.total)-paid);return `<tr><td>${esc(p.date)}</td><td>${esc(p.invoiceNo||'—')}</td><td>${esc(p.supplier||'—')}</td><td>${invoiceDetailsMarkup(p)}</td><td>${money(p.total)}</td><td>${money(paid)}</td><td>${money(due)}</td><td><button class="icon-action" data-action="edit-purchase" data-id="${esc(p.id)}" title="تعديل الفاتورة" aria-label="تعديل الفاتورة">✎</button> ${due>0?`<button class="btn small" data-action="pay-invoice" data-id="${esc(p.id)}">تسجيل سداد</button>`:'<span class="pill approved">مسدد</span>'} ${(p.photoDataList?.length||p.photoData)?`<button type="button" class="btn small secondary" data-action="view-invoice-photo" data-id="${esc(p.id)}">عرض الصور (${p.photoDataList?.length||1})</button>`:""} <button type="button" class="btn small" data-action="attach-invoice-photo" data-id="${esc(p.id)}">إضافة صور</button> <button class="icon-action danger" data-action="delete-purchase" data-id="${esc(p.id)}" title="حذف" aria-label="حذف">×</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">لا توجد فواتير مسجلة.</div>'}</section>`}
 function renderCash(){
  const c=activeCommittee(),t=cashTotals(),incoming=t.rows.filter(x=>x.type==='in'),outgoing=t.rows.filter(x=>x.type==='out');
  const table=(rows)=>rows.length?'<div class="table-wrap"><table><thead><tr><th>التاريخ</th>'+(rows.some(x=>x.type==='in')?'<th>الضابط</th>':'')+'<th>البيان</th><th>المبلغ</th><th>إجراء</th></tr></thead><tbody>'+rows.map(x=>'<tr><td class="cash-date">('+esc(x.date)+')</td>'+(rows.some(r=>r.type==='in')?'<td>'+(x.type==='in'?esc(x.officerName||(x.officerId?officerName(x.officerId):'—')):'—')+'</td>':'')+'<td>'+esc(x.description)+'</td><td>'+money(x.amount)+'</td><td>'+(x.source==='manual'?'<button class="icon-action" data-action="edit-cash" data-id="'+esc(x.id)+'" title="تعديل" aria-label="تعديل">✎</button> <button class="icon-action danger" data-action="delete-cash" data-id="'+esc(x.id)+'" title="حذف" aria-label="حذف">×</button>':'<span class="muted">من الفاتورة</span>')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">لا توجد حركات في هذا الجانب.</div>';
@@ -712,24 +712,68 @@ async function compressInvoicePhoto(file){
   return data;
  }finally{URL.revokeObjectURL(url)}
 }
+function invoicePhotos(p){
+ return Array.isArray(p.photoDataList)&&p.photoDataList.length?p.photoDataList:(p.photoData?[p.photoData]:[]);
+}
 function selectInvoicePhoto(id){
  const p=activeCommittee().purchases.find(x=>x.id===id);if(!p)return;
- if(p.photoData&&!confirm('استبدال صورة الفاتورة الحالية؟'))return;
- const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.setAttribute('capture','environment');
- picker.addEventListener('change',async()=>{const file=picker.files?.[0];if(!file)return;try{const data=await compressInvoicePhoto(file),previous=p.photoData;p.photoData=data;const ok=await save();if(!ok){if(previous)p.photoData=previous;else delete p.photoData;throw new Error('تعذر حفظ صورة الفاتورة على الجهاز.')}renderPage();toast('تم حفظ صورة الفاتورة','success')}catch(error){toast(error.message||'تعذر حفظ الصورة','error')}});
+ const picker=document.createElement('input');
+ picker.type='file';picker.accept='image/*';picker.multiple=true;
+ picker.style.position='fixed';picker.style.left='-9999px';document.body.appendChild(picker);
+ picker.addEventListener('change',async()=>{
+  const files=Array.from(picker.files||[]);picker.remove();if(!files.length)return;
+  const oldList=Array.isArray(p.photoDataList)?[...p.photoDataList]:null,oldSingle=p.photoData;
+  try{
+   const added=[];
+   for(const file of files)added.push(await compressInvoicePhoto(file));
+   p.photoDataList=[...invoicePhotos(p),...added];delete p.photoData;
+   const ok=await save();
+   if(!ok)throw new Error('تعذر حفظ الصور. مساحة التخزين على الجهاز قد تكون ممتلئة.');
+   renderPage();toast('تمت إضافة '+added.length+' صورة للفاتورة','success');
+  }catch(error){
+   if(oldList)p.photoDataList=oldList;else delete p.photoDataList;
+   if(oldSingle!==undefined)p.photoData=oldSingle;else delete p.photoData;
+   toast(error.message||'تعذر إضافة الصور','error');
+  }
+ });
+ picker.addEventListener('cancel',()=>picker.remove(),{once:true});
  picker.click();
 }
-function viewInvoicePhoto(id){
- const p=activeCommittee().purchases.find(x=>x.id===id);if(!p?.photoData)return;
- showModal('<h3>صورة الفاتورة</h3><img class="invoice-photo-preview" src="'+esc(p.photoData)+'" alt="صورة الفاتورة"><div class="modal-actions"><button class="btn" type="button" data-action="modal-close">إغلاق</button></div>');
+function viewInvoicePhoto(id,index=0){
+ const p=activeCommittee().purchases.find(x=>x.id===id),photos=p?invoicePhotos(p):[];
+ if(!photos.length)return;
+ const i=Math.max(0,Math.min(photos.length-1,Number(index)||0));
+ showModal('<h3>صور الفاتورة</h3><p class="muted">الصورة '+(i+1)+' من '+photos.length+'</p><img class="invoice-photo-preview" src="'+esc(photos[i])+'" alt="صورة الفاتورة '+(i+1)+'"><div class="modal-actions"><button class="btn secondary" type="button" data-action="invoice-photo-prev" data-id="'+esc(id)+'" data-index="'+Math.max(0,i-1)+'" '+(i===0?'disabled':'')+'>السابق</button><button class="btn secondary" type="button" data-action="invoice-photo-next" data-id="'+esc(id)+'" data-index="'+Math.min(photos.length-1,i+1)+'" '+(i===photos.length-1?'disabled':'')+'>التالي</button><button class="btn danger" type="button" data-action="invoice-photo-delete" data-id="'+esc(id)+'" data-index="'+i+'">حذف الصورة</button><button class="btn" type="button" data-action="modal-close">إغلاق</button></div>');
+}
+async function deleteInvoicePhoto(id,index){
+ const p=activeCommittee().purchases.find(x=>x.id===id);if(!p)return;
+ const oldList=Array.isArray(p.photoDataList)?[...p.photoDataList]:null,oldSingle=p.photoData;
+ const photos=invoicePhotos(p);if(index<0||index>=photos.length)return;
+ if(!confirm('تحذف الصورة رقم '+(index+1)+' من الفاتورة؟'))return;
+ const next=photos.filter((_,i)=>i!==index);
+ if(next.length){p.photoDataList=next;delete p.photoData;}
+ else{delete p.photoDataList;delete p.photoData;}
+ const ok=await save();
+ if(!ok){
+  if(oldList)p.photoDataList=oldList;else delete p.photoDataList;
+  if(oldSingle!==undefined)p.photoData=oldSingle;else delete p.photoData;
+  toast('تعذر حفظ حذف الصورة','error');return;
+ }
+ renderPage();
+ if(next.length)viewInvoicePhoto(id,Math.min(index,next.length-1));
+ else showModal('<h3>صور الفاتورة</h3><p>تم حذف آخر صورة مرفقة.</p><div class="modal-actions"><button class="btn" type="button" data-action="modal-close">إغلاق</button></div>');
+ toast('تم حذف الصورة','success');
 }
 document.addEventListener('input',e=>{if(e.target?.id==='attestation-search'){const q=norm(e.target.value);$$('[data-attestation-row]').forEach(row=>row.style.display=norm(row.dataset.attestationRow).includes(q)?'table-row':'none')}});
 document.addEventListener('click',e=>{
- const b=e.target.closest?.('[data-action="petty-total-details"],[data-action="attach-invoice-photo"],[data-action="view-invoice-photo"],[data-action="invoice-photo-prev"],[data-action="invoice-photo-next"]');if(!b)return;
+ const b=e.target.closest?.('[data-action="petty-total-details"],[data-action="attach-invoice-photo"],[data-action="view-invoice-photo"],[data-action="invoice-photo-prev"],[data-action="invoice-photo-next"],[data-action="invoice-photo-delete"]');
+ if(!b)return;
  e.preventDefault();e.stopImmediatePropagation();
  if(b.dataset.action==='petty-total-details')showPettyBreakdown();
  else if(b.dataset.action==='attach-invoice-photo')selectInvoicePhoto(b.dataset.id);
- else if(b.dataset.action==='view-invoice-photo')viewInvoicePhoto(b.dataset.id);\n  else if(b.dataset.action==='invoice-photo-prev'||b.dataset.action==='invoice-photo-next')viewInvoicePhoto(b.dataset.id,b.dataset.index);
+ else if(b.dataset.action==='view-invoice-photo')viewInvoicePhoto(b.dataset.id);
+ else if(b.dataset.action==='invoice-photo-prev'||b.dataset.action==='invoice-photo-next')viewInvoicePhoto(b.dataset.id,Number(b.dataset.index));
+ else if(b.dataset.action==='invoice-photo-delete')deleteInvoicePhoto(b.dataset.id,Number(b.dataset.index));
 },true);
 function saveBlob(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 async function backup(){try{db.settings.lastBackupAt=new Date().toISOString();const saved=await save();if(!saved)throw Error('storage unavailable');const backupData=JSON.parse(JSON.stringify(db));saveBlob(`نسخة_لجنة_الطعام_${todayISO()}.json`,new Blob([JSON.stringify({app:'food-committee-v2',data:backupData},null,2)],{type:'application/json'}));toast('تم تنزيل النسخة الاحتياطية','success')}catch(e){console.error(e);toast('تعذر تجهيز النسخة الاحتياطية','error')}}
@@ -850,16 +894,4 @@ else if(f.id==='report-filter'){const from=fd.get('from'),to=fd.get('to');if((fr
 function addDays(date,amount){const d=new Date((date||todayISO())+'T12:00:00');d.setDate(d.getDate()+amount);return d.toLocaleDateString('en-CA')}
 $('#mobile-menu').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
 document.addEventListener('click',handleClick);document.addEventListener('change',handleChange);document.addEventListener('input',handleInput);document.addEventListener('submit',handleSubmit);
-(async function boot(){await load();if(db)render()})() function invoicePhotos(p){return Array.isArray(p.photoDataList)&&p.photoDataList.length?p.photoDataList:(p.photoData?[p.photoData]:[])}
- function selectInvoicePhoto(id){
-  const p=activeCommittee().purchases.find(x=>x.id===id);if(!p)return;
-  const picker=document.createElement('input');picker.type='file';picker.accept='image/*';picker.multiple=true;picker.setAttribute('capture','environment');
-  picker.addEventListener('change',async()=>{const files=[...(picker.files||[])];if(!files.length)return;try{const added=[];for(const file of files)added.push(await compressInvoicePhoto(file));const previous=invoicePhotos(p);p.photoDataList=[...previous,...added];delete p.photoData;const ok=await save();if(!ok){p.photoDataList=previous;throw new Error('تعذر حفظ الصور على الجهاز.')}renderPage();toast('تم إرفاق '+added.length+' صورة بالفاتورة','success')}catch(error){toast(error.message||'تعذر حفظ الصور','error')}});
-  picker.click();
- }
- function viewInvoicePhoto(id,index=0){
-  const p=activeCommittee().purchases.find(x=>x.id===id),photos=p?invoicePhotos(p):[];if(!photos.length)return;
-  const i=Math.max(0,Math.min(photos.length-1,Number(index)||0));
-  showModal('<h3>صور الفاتورة</h3><p class="muted">الصورة '+(i+1)+' من '+photos.length+'</p><img class="invoice-photo-preview" src="'+esc(photos[i])+'" alt="صورة الفاتورة '+(i+1)+'"><div class="modal-actions"><button class="btn secondary" type="button" data-action="invoice-photo-prev" data-id="'+esc(id)+'" data-index="'+Math.max(0,i-1)+'" '+(i===0?'disabled':'')+'>السابق</button><button class="btn secondary" type="button" data-action="invoice-photo-next" data-id="'+esc(id)+'" data-index="'+Math.min(photos.length-1,i+1)+'" '+(i===photos.length-1?'disabled':'')+'>التالي</button><button class="btn" type="button" data-action="modal-close">إغلاق</button></div>');
- }
-;
+(async function boot(){await load();if(db)render()})()
