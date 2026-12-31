@@ -1,7 +1,7 @@
-/* نظام إدارة لجنة الطعام - الإصدار 2.9.8
+/* نظام إدارة لجنة الطعام - الإصدار 2.9.9
    تسجيل وجبات واستهلاك + مشتريات + صادر ووارد. لا مخزون ولا جرد ولا حسابات ضباط.
 */
-const APP_VERSION='2.9.8-shift-roster-cards';
+const APP_VERSION='2.9.9-blue-shift-panel';
 const STORE_KEY='food-committee-v2-demo-data';
 const RECOVERY_KEY_PREFIX=STORE_KEY+'-recovery-';
 const DB_NAME='food-committee-v2-demo-local';
