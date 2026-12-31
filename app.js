@@ -1,7 +1,7 @@
-/* نظام إدارة لجنة الطعام - الإصدار 2.10.1
+/* نظام إدارة لجنة الطعام - الإصدار 2.10.2
    تسجيل وجبات واستهلاك + مشتريات + صادر ووارد. لا مخزون ولا جرد ولا حسابات ضباط.
 */
-const APP_VERSION='2.10.1-sidebar-colored-shift-panel';
+const APP_VERSION='2.10.2-fine-tuned-meal-panels';
 const STORE_KEY='food-committee-v2-demo-data';
 const RECOVERY_KEY_PREFIX=STORE_KEY+'-recovery-';
 const DB_NAME='food-committee-v2-demo-local';
@@ -277,7 +277,7 @@ function renderMeals(){
  const c=activeCommittee(),d=getDay(selectedDate,true),entries=d.meals[activeMeal].entries,items=c.items.filter(x=>x.active!==false);
  const roster=(c.shiftOfficerIds||[]).filter(id=>c.officers.some(o=>o.id===id&&o.active!==false));
  const selected=[...selectedOfficers].filter(id=>roster.includes(id));
- const shift=`<section class="panel meal-people-panel"><div class="panel-title"><h3>ضباط الشيفت</h3><small>${roster.length} ضابط</small></div><p class="muted" style="font-size:10px;margin:0 0 8px">اختار المشاركين في ${MEALS[activeMeal]} من الأسماء التالية.</p><input class="search-input" id="shift-search" placeholder="ابحث عن ضابط"><div class="meal-people-list">${roster.map(id=>{const o=c.officers.find(x=>x.id===id);return `<button type="button" class="officer-chip ${selected.includes(id)?'selected':''}" data-action="toggle-shift-officer" data-id="${esc(id)}"><span>${selected.includes(id)?'✓':'○'}</span><span>${esc(o?.name||'')}</span><small class="rank">${esc(o?.rank||'')}</small></button>`;}).join('')||'<div class="empty compact-empty">لم يتم تحديد ضباط الشيفت بعد.</div>'}</div><div class="actions" style="margin-top:10px"><button type="button" class="btn small secondary" data-action="select-all-shift">اختيار كل ضباط الشيفت</button><button type="button" class="btn small" data-action="clear-shift">إلغاء اختيار الوجبة</button></div><button type="button" class="btn ghost small" style="margin-top:8px" data-action="manage-shift-roster">تعديل قائمة ضباط الشيفت</button></section>`;
+ const shift=`<section class="panel meal-people-panel"><div class="panel-title"><h3>ضباط الشيفت</h3><small>${roster.length} ضابط</small></div><p class="muted" style="font-size:10px;margin:0 0 8px">اختار المشاركين في ${MEALS[activeMeal]} من الأسماء التالية.</p><input class="search-input" id="shift-search" placeholder="ابحث عن ضابط"><div class="meal-people-list">${roster.map(id=>{const o=c.officers.find(x=>x.id===id);return `<button type="button" class="officer-chip ${selected.includes(id)?'selected':''}" data-action="toggle-shift-officer" data-id="${esc(id)}"><span>${selected.includes(id)?'✓':'○'}</span><span>${esc(o?.name||'')}</span><small class="rank">${esc(o?.rank||'')}</small></button>`;}).join('')||'<div class="empty compact-empty">لم يتم تحديد ضباط الشيفت بعد.</div>'}</div><div class="shift-roster-actions"><div class="actions"><button type="button" class="btn small secondary" data-action="select-all-shift">اختيار كل ضباط الشيفت</button><button type="button" class="btn small" data-action="clear-shift">إلغاء اختيار الوجبة</button></div><button type="button" class="btn small shift-roster-manage" data-action="manage-shift-roster">تعديل قائمة ضباط الشيفت</button></div></section>`;
  const top=`<div class="page-head"><div><h2>تسجيل الوجبات</h2><p>حدد ضباط الشيفت مرة واحدة، ثم اختار المشاركين في كل وجبة بشكل مستقل.</p></div></div><div class="meal-tabs meal-tabs-simple">${Object.entries(MEALS).map(([k,v])=>`<button class="meal-tab ${activeMeal===k?'active':''}" data-action="meal-tab" data-meal="${k}">${v}</button>`).join('')}</div>`;
  if(activeMeal==='lunch'){
   const participantCount=selected.length,lunchDraftTotal=lunchDraft.reduce((a,x)=>a+x.total,0);
