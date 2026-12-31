@@ -931,33 +931,33 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
-    check('2.10.0 global form outlines, gray page background and darker shift panel are applied', async () => {
+    check('2.10.2 meal workspace tint and shift action frame have the intended contrast', async () => {
       const temp = createRuntime(), win = temp.w, doc = win.document;
       try {
-        await waitFor(() => doc.querySelector('.meal-tabs-simple'), '2.10.0 visual contrast test');
-        expect(cssSource.includes('--bg:#e9edf2'), 'The application background must use the new light gray tone.');
-        expect(cssSource.includes('input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="button"]):not([type="submit"]):not([type="reset"])'), 'The global input selector must cover normal text, number, search, date and password fields.');
-        expect(cssSource.includes('border:2px solid #a8b6c7'), 'Normal fields must use a visible 2px outline.');
-        expect(cssSource.includes('border-color:#426fae') && cssSource.includes('rgba(66,111,174,.16)'), 'Focused fields must strengthen their border and focus ring.');
-        expect(cssSource.includes('.meal-people-panel{') && cssSource.includes('background:#cbd8e8'), 'The full shift roster panel must use a darker blue than the previous version.');
-        expect(cssSource.includes('border:2px solid #91a8c6'), 'The darker shift panel must also have a defined outline.');
-        const panel = get(doc.querySelector('.meal-people-panel'));
-        expect(panel.querySelector('#shift-search') && panel.querySelector('.meal-people-list .officer-chip'), 'Search and officer cards must remain visible inside the shift panel.');
-        expect(panel.querySelector('.meal-people-list .officer-chip').classList.contains('officer-chip'), 'Individual officer cards must retain their own boundaries.');
-      } finally { win.close(); }
-    });
-
-    check('2.10.1 shift roster panel matches sidebar navy while retaining readable officer cards', async () => {
-      const temp = createRuntime(), win = temp.w, doc = win.document;
-      try {
-        await waitFor(() => doc.querySelector('.meal-tabs-simple'), '2.10.1 sidebar-colored roster panel');
-        const panel = get(doc.querySelector('.meal-people-panel'), 'The shift roster panel must remain present.');
-        expect(cssSource.includes('.sidebar{width:248px;background:var(--navy)'), 'The sidebar must retain the reference navy color.');
-        expect(cssSource.includes('.meal-people-panel{') && cssSource.includes('background:var(--navy)'), 'The entire shift roster panel must use the same navy background as the sidebar.');
-        expect(cssSource.includes('.meal-people-panel>.panel-title h3{') && cssSource.includes('color:#fff'), 'The panel heading must remain readable on the dark background.');
-        expect(cssSource.includes('.meal-people-panel .meal-people-list .officer-chip{') && cssSource.includes('background:#fff'), 'Officer cards must remain white and readable on the dark panel.');
-        expect(cssSource.includes('.meal-people-panel .meal-people-list .officer-chip.selected{') && cssSource.includes('border-color:#d6ad55'), 'The selected officer must retain a distinct selected state.');
-        expect(panel.querySelector('#shift-search') && panel.querySelector('.meal-people-list .officer-chip'), 'Search and officer cards must remain inside the panel.');
+        const style = doc.createElement('style');
+        style.textContent = cssSource;
+        doc.head.appendChild(style);
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'meal screen');
+        const panel = get(doc.querySelector('.meal-people-panel'), 'Shift roster panel must remain present.');
+        const actions = get(panel.querySelector('.shift-roster-actions'), 'All shift actions must share one frame.');
+        expect(actions.querySelector('[data-action="select-all-shift"]'), 'Select-all action must remain present.');
+        expect(actions.querySelector('[data-action="clear-shift"]'), 'Clear-selection action must remain present.');
+        expect(actions.querySelector('[data-action="manage-shift-roster"]'), 'Manage-roster action must remain present.');
+        expect(actions.querySelectorAll('.btn').length === 3, 'Exactly three actions must appear in the shared frame.');
+        const actionStyle = win.getComputedStyle(actions);
+        expect(actionStyle.borderTopWidth === '1.5px' && actionStyle.backgroundColor === 'rgb(240, 243, 247)', 'The shared action frame must have a visible border and light surface.');
+        for (const button of actions.querySelectorAll('.btn')) {
+          expect(win.getComputedStyle(button).color === 'rgb(17, 24, 39)', 'All three action labels must use black text.');
+          expect(win.getComputedStyle(button).borderTopStyle === 'solid', 'All three actions must have visible outlines.');
+        }
+        expect(win.getComputedStyle(panel).backgroundColor === 'rgb(22, 36, 59)', 'Shift roster panel must match sidebar navy.');
+        expect(win.getComputedStyle(panel.querySelector('.officer-chip')).backgroundColor === 'rgb(255, 255, 255)', 'Officer cards must remain white on the dark panel.');
+        const lunchTab=get(doc.querySelector('[data-action="meal-tab"][data-meal="lunch"]'));
+        lunchTab.click();
+        await waitFor(() => doc.querySelector('.lunch-workflow'), 'lunch workspace');
+        const lunch=doc.querySelector('.lunch-workflow');
+        expect(win.getComputedStyle(lunch).backgroundColor === 'rgb(238, 241, 245)', 'Lunch workspace must use the selected blue-gray surface instead of stark white.');
+        expect(win.getComputedStyle(lunch.querySelector('#lunch-name-save input')).backgroundColor === 'rgb(255, 255, 255)', 'Lunch name input must remain white for clear field contrast.');
       } finally { win.close(); }
     });
 
