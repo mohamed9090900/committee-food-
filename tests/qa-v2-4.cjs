@@ -855,7 +855,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         const nameInput = get(doc.querySelector('#purchase-line-add [name="name"]'));
         const options = [...doc.querySelectorAll('#purchase-line-name-options option')].map(x => x.value);
         expect(options.includes('لبن كامل'), 'Historic invoice item names must appear as suggestions.');
-        expect(options.filter(x => win.norm(x) === win.norm('لبن كامل')).length === 1, 'Suggestion names must be deduplicated using normalized text.');
+        expect(options.filter(x => String(x).replace(/[\\u064B-\\u065F\\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase() === 'لبن كامل').length === 1, 'Suggestion names must be deduplicated using normalized text.');
         expect(nameInput.getAttribute('list') === 'purchase-line-name-options', 'Suggestion list must be connected to the free-text name input.');
         const qty = get(doc.querySelector('#purchase-line-qty'));
         expect(qty.value === '', 'Purchase quantity must start empty.');
@@ -889,7 +889,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         expect(rows.length === 2, 'Closing accounts must show the committee officers added for this test.');
         fill(win, '#closing-officer-search', firstName);
         const visible = [...doc.querySelectorAll('.closing-table tbody tr')].filter(row => !row.hidden);
-        expect(visible.length === 1 && win.norm(visible[0].cells[0].textContent).includes(win.norm(firstName)), 'Closing search must isolate the matching officer in the accounts table.');
+        expect(visible.length === 1 && visible[0].cells[0].textContent.includes(firstName), 'Closing search must isolate the matching officer in the accounts table.');
         expect([...doc.querySelectorAll('.closing-table tbody tr')].filter(row => !row.hidden).every(row => row.closest('.closing-table')), 'Closing search must stay scoped to the accounts ledger.');
         fill(win, '#closing-officer-search', '');
         expect([...doc.querySelectorAll('.closing-table tbody tr')].filter(row => !row.hidden).length === 2, 'Clearing closing search must restore every account row.');
