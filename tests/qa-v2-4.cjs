@@ -31,6 +31,15 @@ function createRuntime() {
 }
 function get(el, message) { expect(el, message || 'Expected control was not found.'); return el; }
 function click(w, selector) { const el = get(w.document.querySelector(selector), 'Missing clickable element: ' + selector); el.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); }
+function selectAllShiftOfficers(w) {
+  let guard = 0;
+  while (guard++ < 40) {
+    const next = [...w.document.querySelectorAll('.meal-people-list .officer-chip')].find(el => !el.classList.contains('selected'));
+    if (!next) return;
+    next.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  }
+  throw new Error('Could not select all visible shift officers.');
+}
 function fill(w, selector, value) { const el = get(w.document.querySelector(selector), 'Missing input: ' + selector); el.value = String(value); el.dispatchEvent(new w.Event('input', { bubbles: true })); return el; }
 async function submit(w, selector) { const form = get(w.document.querySelector(selector), 'Missing form: ' + selector); form.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await sleep(80); }
 async function waitFor(fn, label) { for (let i = 0; i < 40; i++) { if (fn()) return; await sleep(25); } throw new Error('Timed out waiting for ' + label); }
@@ -90,7 +99,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(buttons.every(x => x.dataset.target === 'qty-qa'), 'Every shortcut must target the requested quantity input.');
     });
     check('The 100 g shortcut adds 0.1 kg and calculates the correct total', async () => {
-      click(w, '[data-action="select-all-shift"]');
+      selectAllShiftOfficers(w);
       fill(w, '#breakfast-item-search', 'دقيق اختبار QA');
       await sleep(20);
       click(w, '[data-action="meal-cart-add-item"][data-id="qa-item-kilo"]');
@@ -142,7 +151,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
     });
     check('Breakfast accepts a temporary item and keeps it outside the catalog', async () => {
       click(w, '[data-action="meal-tab"][data-meal="breakfast"]');
-      click(w, '[data-action="select-all-shift"]');
+      selectAllShiftOfficers(w);
       click(w, '[data-action="toggle-custom-item"][data-meal="breakfast"]');
       fill(w, '[data-custom-item-form="breakfast"] [name="itemName"]', 'صنف اختبار إفطار');
       fill(w, '[data-custom-item-form="breakfast"] [name="unit"]', 'كيلو');
@@ -162,7 +171,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
     });
     check('Dinner supports numeric fractions and manual one-time items', async () => {
       click(w, '[data-action="meal-tab"][data-meal="dinner"]');
-      click(w, '[data-action="select-all-shift"]');
+      selectAllShiftOfficers(w);
       click(w, '[data-action="toggle-custom-item"][data-meal="dinner"]');
       fill(w, '[data-custom-item-form="dinner"] [name="itemName"]', 'صنف اختبار عشاء');
       fill(w, '[data-custom-item-form="dinner"] [name="unit"]', 'قطعة');
@@ -193,7 +202,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
     });
     check('Lunch supports manual temporary components and correct group totals', async () => {
       click(w, '[data-action="meal-tab"][data-meal="lunch"]');
-      click(w, '[data-action="select-all-shift"]');
+      selectAllShiftOfficers(w);
       fill(w, '#lunch-name-save [name="mealName"]', 'وجبة اختبار غداء');
       click(w, '[data-action="toggle-custom-item"][data-meal="lunch"]');
       fill(w, '[data-custom-item-form="lunch"] [name="itemName"]', 'مكون اختبار غداء');
@@ -611,7 +620,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       try {
         await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'removal confirmation test app');
         click(win, '[data-action="meal-tab"][data-meal="breakfast"]');
-        click(win, '[data-action="select-all-shift"]');
+        selectAllShiftOfficers(win);
         fill(win, '#breakfast-item-search', 'دقيق اختبار QA');
         await sleep(20);
         click(win, '[data-action="meal-cart-add-item"][data-id="qa-item-kilo"]');
@@ -681,7 +690,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       try {
         await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'automatic closing addition test');
         click(win, '[data-action="meal-tab"][data-meal="breakfast"]');
-        click(win, '[data-action="select-all-shift"]');
+        selectAllShiftOfficers(win);
         fill(win, '#breakfast-item-search', 'دقيق اختبار QA');
         await sleep(20);
         click(win, '[data-action="meal-cart-add-item"][data-id="qa-item-kilo"]');
@@ -929,7 +938,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
-    check('2.10.2 meal workspace tint and shift action frame have the intended contrast', async () => {
+    check('2.10.3 meal workspace tint and two shift action buttons have the intended contrast', async () => {
       const temp = createRuntime(), win = temp.w, doc = win.document;
       try {
         const style = doc.createElement('style');
@@ -937,18 +946,19 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         doc.head.appendChild(style);
         await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'meal screen');
         const panel = get(doc.querySelector('.meal-people-panel'), 'Shift roster panel must remain present.');
-        const actions = get(panel.querySelector('.shift-roster-actions'), 'All shift actions must share one frame.');
-        expect(actions.querySelector('[data-action="select-all-shift"]'), 'Select-all action must remain present.');
+        const actions = get(panel.querySelector('.shift-roster-actions'), 'Both remaining shift actions must share one frame.');
+        expect(!actions.querySelector('[data-action="select-all-shift"]'), 'Select-all shift action must be removed.');
         expect(actions.querySelector('[data-action="clear-shift"]'), 'Clear-selection action must remain present.');
         expect(actions.querySelector('[data-action="manage-shift-roster"]'), 'Manage-roster action must remain present.');
-        expect(actions.querySelectorAll('.btn').length === 3, 'Exactly three actions must appear in the shared frame.');
+        expect(actions.querySelectorAll('.btn').length === 2, 'Exactly two actions must appear in the shared frame.');
         const actionStyle = win.getComputedStyle(actions);
         expect(actionStyle.borderTopWidth === '1.5px' && actionStyle.backgroundColor === 'rgb(240, 243, 247)', 'The shared action frame must have a visible border and light surface.');
         for (const button of actions.querySelectorAll('.btn')) {
-          expect(win.getComputedStyle(button).color === 'rgb(17, 24, 39)', 'All three action labels must use black text.');
+          expect(win.getComputedStyle(button).color === 'rgb(255, 255, 255)', 'Both remaining action labels must use white text on dark gray buttons.');
+          expect(win.getComputedStyle(button).backgroundColor === 'rgb(75, 85, 99)', 'Both remaining action buttons must use dark gray backgrounds.');
           expect(win.getComputedStyle(button).borderTopStyle === 'solid', 'All three actions must have visible outlines.');
         }
-        const finalStyles = cssSource.slice(cssSource.lastIndexOf('/* v2.10.2:'));
+        const finalStyles = cssSource.slice(cssSource.lastIndexOf('/* v2.10.3:'));
         expect(finalStyles.includes('.meal-people-panel{') && finalStyles.includes('background:var(--navy)'), 'Shift roster panel must match sidebar navy.');
         expect(finalStyles.includes('.meal-people-panel .meal-people-list .officer-chip{') && finalStyles.includes('background:#fff'), 'Officer cards must remain white on the dark panel.');
         const lunchTab=get(doc.querySelector('[data-action="meal-tab"][data-meal="lunch"]'));
