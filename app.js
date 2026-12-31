@@ -1,7 +1,7 @@
-/* نظام إدارة لجنة الطعام - الإصدار 2.10.3
+/* نظام إدارة لجنة الطعام - الإصدار 2.10.4
    تسجيل وجبات واستهلاك + مشتريات + صادر ووارد. لا مخزون ولا جرد ولا حسابات ضباط.
 */
-const APP_VERSION='2.10.3-two-shift-actions';
+const APP_VERSION='2.10.4-officer-name-deduplication';
 const STORE_KEY='food-committee-v2-demo-data';
 const RECOVERY_KEY_PREFIX=STORE_KEY+'-recovery-';
 const DB_NAME='food-committee-v2-demo-local';
@@ -15,6 +15,8 @@ const todayISO=()=>new Date().toLocaleDateString('en-CA');
 const cleanText=s=>String(s??'').trim().replace(/\s+/g,' ');
 const validDate=s=>{s=String(s||'');if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T12:00:00');return d.getFullYear()===Number(s.slice(0,4))&&d.getMonth()+1===Number(s.slice(5,7))&&d.getDate()===Number(s.slice(8,10))};
 const norm=s=>cleanText(s).replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase();
+const officerNameKey=s=>norm(s).replace(/\s+/g,'');
+const officerNameExists=(committee,name,exceptId='')=>{const key=officerNameKey(name);return !!key&&committee.officers.some(o=>o.id!==exceptId&&officerNameKey(o.name)===key)};
 const DEFAULT_FOOD_UNITS=["كيلو","جرام","سندوتش","طبق","قطعة","عبوة","كيس","لتر","زجاجة","ربطة","علبة","كوب","صينية","مرة","حبة","ثمرة","ملليلتر","رغيف","فنجان","وجبة","باكو","برطمان","جركن","كرتونة","دستة","شريحة","قالب"];
 const NEW_FOOD_UNITS=["ملليلتر","رغيف","فنجان","وجبة","باكو","برطمان","جركن","كرتونة","دستة","شريحة","قالب"];
 
@@ -173,7 +175,7 @@ function renderPage(){const root=$('#page-content');if(!root)return;const curren
 function getDay(date=selectedDate,create=false){const c=activeCommittee();if(!c.days[date]&&create)c.days[date]={date,meals:{breakfast:{entries:[]},lunch:{entries:[]},dinner:{entries:[]}}};const d=c.days[date];if(d){d.meals||={};for(const k of Object.keys(MEALS)){d.meals[k]||={entries:[]};d.meals[k].entries||=[]}}return d||null}
 function itemById(id){return activeCommittee().items.find(x=>x.id===id)}
 function officerName(id){return activeCommittee().officers.find(x=>x.id===id)?.name||'غير محدد'}
-function getOrCreateOfficer(name,fallbackId=''){const c=activeCommittee(),clean=cleanText(name);if(!clean)return c.officers.find(o=>o.id===fallbackId)||null;let officer=c.officers.find(o=>norm(o.name)===norm(clean));if(!officer){officer={id:uid('officer'),name:clean,rank:'',active:true};c.officers.push(officer)}return officer}
+function getOrCreateOfficer(name,fallbackId=''){const c=activeCommittee(),clean=cleanText(name);if(!clean)return c.officers.find(o=>o.id===fallbackId)||null;let officer=c.officers.find(o=>officerNameKey(o.name)===officerNameKey(clean));if(!officer){officer={id:uid('officer'),name:clean,rank:'',active:true};c.officers.push(officer)}return officer}
 function ensureClosingOfficers(c,ids){c.closingOfficerIds||=[];ids.forEach(id=>{if(c.officers.some(o=>o.id===id)&&!c.closingOfficerIds.includes(id))c.closingOfficerIds.push(id)})}
 function unitOptions(selected=''){return activeCommittee().units.map(u=>`<option value="${esc(u)}" ${u===selected?'selected':''}>${esc(u)}</option>`).join('')}
 function allEntries(from='',to=''){const out=[];Object.values(activeCommittee().days).forEach(d=>{if((from&&d.date<from)||(to&&d.date>to))return;for(const [meal,meta] of Object.entries(MEALS))(d.meals?.[meal]?.entries||[]).forEach(e=>out.push({...e,date:d.date,meal,mealLabel:meta,officerName:e.officerName||officerName(e.officerId)}))});return out.sort((a,b)=>a.date.localeCompare(b.date))}
@@ -905,8 +907,8 @@ else if(f.id==='item-add'){const name=cleanText(fd.get('name'));if(!name){toast(
 else if(f.id==='item-edit'){const x=c.items.find(x=>x.id===f.dataset.id);if(x){const name=cleanText(fd.get('name'));if(!name||c.items.some(i=>i.id!==x.id&&norm(i.name)===norm(name))){toast('اكتب اسمًا صحيحًا وغير مكرر','error');return}if(!c.units.includes(fd.get('unit'))||!Number.isFinite(n(fd.get('price')))||n(fd.get('price'))<0){toast('اختر وحدة صحيحة وسعرًا غير سالب','error');return}x.name=name;x.unit=fd.get('unit');x.price=n(fd.get('price'));await save();closeModal();renderPage();toast('تم تعديل الصنف','success')}}
 else if(f.id==='unit-add'){const name=cleanText(fd.get('name'));if(!name){toast('اكتب اسم الوحدة','error');return}if(c.units.some(x=>norm(x)===norm(name))){toast('الوحدة موجودة بالفعل','error');return}c.units.push(name);await save();renderPage();toast('تمت إضافة الوحدة','success')}
 else if(f.id==='unit-edit'){const old=f.dataset.unit,name=cleanText(fd.get('name'));if(!c.units.includes(old)||!name||name.length>80||c.units.some(x=>x!==old&&norm(x)===norm(name))){toast('اكتب اسم وحدة صحيحًا وغير مكرر','error');return}const i=c.units.indexOf(old);c.units[i]=name;c.items.filter(x=>x.unit===old).forEach(x=>x.unit=name);await save();closeModal();renderPage();toast('تم تعديل اسم الوحدة','success')}
-else if(f.id==='officer-add'){const name=cleanText(fd.get('name'));if(!name){toast('اكتب اسم الضابط','error');return}if(c.officers.some(x=>norm(x.name)===norm(name))){toast('الاسم موجود بالفعل','error');return}c.officers.push({id:uid('officer'),name,rank:String(fd.get('rank')||'').trim(),active:true});await save();renderPage();toast('تمت إضافة الضابط','success')}
-else if(f.id==='officer-edit'){const x=c.officers.find(x=>x.id===f.dataset.id);if(x){const name=cleanText(fd.get('name'));if(!name||c.officers.some(o=>o.id!==x.id&&norm(o.name)===norm(name))){toast('اكتب اسمًا صحيحًا وغير مكرر','error');return}x.name=name;x.rank=cleanText(fd.get('rank'));await save();closeModal();renderPage();toast('تم تعديل الاسم','success')}}
+else if(f.id==='officer-add'){const name=cleanText(fd.get('name'));if(!name){toast('اكتب اسم الضابط','error');return}if(officerNameExists(c,name)){toast('الاسم موجود بالفعل أو يختلف فقط في المسافات. اكتب اسمًا يميّزه.','error');return}c.officers.push({id:uid('officer'),name,rank:String(fd.get('rank')||'').trim(),active:true});await save();renderPage();toast('تمت إضافة الضابط','success')}
+else if(f.id==='officer-edit'){const x=c.officers.find(x=>x.id===f.dataset.id);if(x){const name=cleanText(fd.get('name'));if(!name||officerNameExists(c,name,x.id)){toast('اكتب اسمًا صحيحًا وغير مكرر. الاسم المسجل لا يُقبل مع اختلاف المسافات فقط.','error');return}x.name=name;x.rank=cleanText(fd.get('rank'));await save();closeModal();renderPage();toast('تم تعديل الاسم','success')}}
 else if(f.id==='committee-info'){const name=cleanText(fd.get('name')),startDate=fd.get('startDate'),endDate=fd.get('endDate');if(!name||(startDate&&!validDate(startDate))||(endDate&&!validDate(endDate))||(startDate&&endDate&&startDate>endDate)){toast('راجع اسم اللجنة وتواريخ الفترة','error');return}c.name=name;c.startDate=startDate;c.endDate=endDate;await save();render();toast('تم حفظ بيانات اللجنة','success')}
 else if(f.id==='report-filter'){const from=fd.get('from'),to=fd.get('to');if((from&&!validDate(from))||(to&&!validDate(to))||(from&&to&&from>to)){toast('تاريخ البداية يجب أن يسبق تاريخ النهاية','error');return}reportFilter={from,to,active:true};if(fd.get('preset')==='week')reportFilter={from:addDays(selectedDate,-6),to:selectedDate,active:true};else if(fd.get('preset')==='all')reportFilter={from:'',to:'',active:true};renderPage()}}
 function addDays(date,amount){const d=new Date((date||todayISO())+'T12:00:00');d.setDate(d.getDate()+amount);return d.toLocaleDateString('en-CA')}
