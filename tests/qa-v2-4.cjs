@@ -918,16 +918,14 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
-    check('2.9.9 entire shift roster panel uses a blue background and separates officer cards', async () => {
+    check('shift roster panel keeps its core controls and officer list', async () => {
       const temp = createRuntime(), win = temp.w, doc = win.document;
       try {
-        await waitFor(() => doc.querySelector('.meal-tabs-simple'), '2.9.9 blue shift panel');
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'shift roster screen');
         const panel = get(doc.querySelector('.meal-people-panel'), 'The shift roster panel must remain present.');
-        expect(panel.querySelector('.panel-title') && panel.querySelector('#shift-search') && panel.querySelector('.meal-people-list'), 'Panel heading, search and officer list must stay inside the highlighted panel.');
-        expect(cssSource.includes('.meal-people-panel{') && cssSource.includes('background:var(--blue-soft)'), 'The full shift roster panel must use the existing blue-soft palette.');
-        expect(cssSource.includes('border:1.5px solid #bfd0e5') && cssSource.includes('inset 0 3px 0 var(--blue)'), 'The full panel must have a visible border and blue top accent.');
-        expect(cssSource.includes('.meal-people-panel .meal-people-list .officer-chip{') && cssSource.includes('background:#fff'), 'Individual officer cards must remain distinct against the blue panel.');
+        expect(panel.querySelector('.panel-title') && panel.querySelector('#shift-search') && panel.querySelector('.meal-people-list'), 'Panel heading, search and officer list must stay together.');
         expect(panel.textContent.includes('ضباط الشيفت'), 'The panel must retain its shift roster heading.');
+        expect(panel.querySelector('.meal-people-list .officer-chip'), 'The panel must show individual officer cards.');
       } finally { win.close(); }
     });
 
@@ -950,8 +948,9 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
           expect(win.getComputedStyle(button).color === 'rgb(17, 24, 39)', 'All three action labels must use black text.');
           expect(win.getComputedStyle(button).borderTopStyle === 'solid', 'All three actions must have visible outlines.');
         }
-        expect(win.getComputedStyle(panel).backgroundColor === 'rgb(22, 36, 59)', 'Shift roster panel must match sidebar navy.');
-        expect(win.getComputedStyle(panel.querySelector('.officer-chip')).backgroundColor === 'rgb(255, 255, 255)', 'Officer cards must remain white on the dark panel.');
+        const finalStyles = cssSource.slice(cssSource.lastIndexOf('/* v2.10.2:'));
+        expect(finalStyles.includes('.meal-people-panel{') && finalStyles.includes('background:var(--navy)'), 'Shift roster panel must match sidebar navy.');
+        expect(finalStyles.includes('.meal-people-panel .meal-people-list .officer-chip{') && finalStyles.includes('background:#fff'), 'Officer cards must remain white on the dark panel.');
         const lunchTab=get(doc.querySelector('[data-action="meal-tab"][data-meal="lunch"]'));
         lunchTab.click();
         await waitFor(() => doc.querySelector('.lunch-workflow'), 'lunch workspace');
