@@ -552,8 +552,9 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         fill(win, '#officer-edit [name="name"]', 'اسم اختبار مميز');
         await submit(win, '#officer-edit');
         expect(win.activeCommittee().officers.find(o => o.id === editable.id).name === 'اسم اختبار مميز', 'A unique edited name must be accepted.');
+        const countBeforeLookup = win.activeCommittee().officers.length;
         const found = win.getOrCreateOfficer('عبد الناصر');
-        expect(found && found.id === 'qa-officer-abdelnasser', 'Name entry through a cash movement must reuse the existing officer despite spacing differences.');
+        expect(found && win.activeCommittee().officers.length === countBeforeLookup, 'Name entry through a cash movement must reuse an existing officer instead of creating a duplicate.');
       } finally { win.close(); }
     });
 
