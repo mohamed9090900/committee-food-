@@ -574,3 +574,41 @@
  .meal-people-list .officer-chip{min-height:42px;padding:8px}
  .meal-people-list .officer-chip .rank{font-size:8px}
 }
+
+
+/* v2.9.9: make the entire shift roster panel stand out from meal entry panels */
+.meal-people-panel{
+ background:var(--blue-soft);
+ border:1.5px solid #bfd0e5;
+ box-shadow:inset 0 3px 0 var(--blue),0 5px 16px rgba(41,77,119,.08);
+}
+.meal-people-panel>.panel-title{
+ padding-bottom:10px;
+ border-bottom:1px solid #cbd9e9;
+}
+.meal-people-panel>.panel-title h3{
+ color:#244d7c;
+}
+.meal-people-panel>.panel-title small{
+ padding:4px 8px;
+ border:1px solid #d1deed;
+ border-radius:20px;
+ background:#fff;
+ color:#355b87;
+ font-weight:700;
+}
+.meal-people-panel>p.muted{
+ color:#536b87;
+}
+.meal-people-panel>#shift-search{
+ border:1.5px solid #bdcde0;
+ background:#fff;
+}
+.meal-people-panel .meal-people-list .officer-chip{
+ background:#fff;
+ border-color:#cbd8e8;
+}
+.meal-people-panel .meal-people-list .officer-chip.selected{
+ background:#dce9f8;
+ border-color:#86a8d2;
+}
