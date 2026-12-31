@@ -503,3 +503,74 @@
  .closing-officer-search{width:100%;max-width:none}
  .shift-layout .item-search-control,.shift-layout .meal-quantity-field{padding:8px}
 }
+
+
+/* v2.9.8: clear, compact officer cards in the shift roster */
+.meal-people-list .officer-chip{
+ position:relative;
+ min-height:43px;
+ padding:8px 10px;
+ border:1px solid #d6e0ec;
+ border-radius:10px;
+ background:#f9fbfd;
+ color:var(--navy);
+ box-shadow:0 1px 2px rgba(22,36,59,.04);
+ transition:background .15s,border-color .15s,box-shadow .15s;
+}
+.meal-people-list .officer-chip:hover{
+ border-color:#9fb5d0;
+ background:#f1f6fc;
+}
+.meal-people-list .officer-chip:focus-visible{
+ outline:3px solid rgba(66,111,174,.2);
+ outline-offset:2px;
+}
+.meal-people-list .officer-chip>span:first-child{
+ display:grid;
+ place-items:center;
+ flex:0 0 20px;
+ width:20px;
+ height:20px;
+ border:1px solid #c8d4e2;
+ border-radius:50%;
+ background:#fff;
+ color:#64748b;
+ font-size:10px;
+ font-weight:800;
+}
+.meal-people-list .officer-chip>span:nth-child(2){
+ min-width:0;
+ font-weight:700;
+}
+.meal-people-list .officer-chip .rank{
+ padding:3px 6px;
+ border:1px solid #e0e7ef;
+ border-radius:6px;
+ background:#fff;
+}
+.meal-people-list .officer-chip.selected{
+ border-color:#9eb8d8;
+ background:#edf3fb;
+ color:#254e7c;
+ box-shadow:inset -3px 0 0 var(--blue),0 1px 2px rgba(22,36,59,.04);
+}
+.meal-people-list .officer-chip.selected>span:first-child{
+ border-color:var(--blue);
+ background:var(--blue);
+ color:#fff;
+}
+.meal-people-list .officer-chip.selected .rank{
+ border-color:#d2dfef;
+ background:#f8fbff;
+ color:#526b88;
+}
+.shift-roster-option:focus-within{
+ border-color:#9eb8d8;
+ background:#f4f8fd;
+ box-shadow:0 0 0 2px rgba(66,111,174,.1);
+}
+.shift-roster-option input:focus-visible{outline:2px solid rgba(66,111,174,.35);outline-offset:2px}
+@media(max-width:420px){
+ .meal-people-list .officer-chip{min-height:42px;padding:8px}
+ .meal-people-list .officer-chip .rank{font-size:8px}
+}
