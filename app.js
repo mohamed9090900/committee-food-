@@ -1,7 +1,7 @@
-/* نظام إدارة لجنة الطعام - الإصدار 2.9.6
+/* نظام إدارة لجنة الطعام - الإصدار 2.9.7
    تسجيل وجبات واستهلاك + مشتريات + صادر ووارد. لا مخزون ولا جرد ولا حسابات ضباط.
 */
-const APP_VERSION='2.9.6-purchase-draft-edit-closing-search-meal-fields';
+const APP_VERSION='2.9.7-purchase-draft-edit-closing-search-meal-fields';
 const STORE_KEY='food-committee-v2-demo-data';
 const RECOVERY_KEY_PREFIX=STORE_KEY+'-recovery-';
 const DB_NAME='food-committee-v2-demo-local';
@@ -780,8 +780,8 @@ async function deleteInvoicePhoto(id,index){
  else showModal('<h3>صور الفاتورة</h3><p>تم حذف آخر صورة مرفقة.</p><div class="modal-actions"><button class="btn" type="button" data-action="modal-close">إغلاق</button></div>');
  toast('تم حذف الصورة','success');
 }
-document.addEventListener('input',e=>{if(e.target?.id==='attestation-search'){const q=norm(e.target.value);$('[data-attestation-row]').forEach(row=>row.style.display=norm(row.dataset.attestationRow).includes(q)?'table-row':'none')}});
-document.addEventListener('input',e=>{if(e.target?.id==='closing-officer-search'){const q=norm(e.target.value);$('.closing-table tbody tr').forEach(row=>{const name=norm(row.cells[0]?.textContent||'');row.hidden=!!q&&!name.includes(q)});const empty=$('#closing-officer-search-empty');if(empty)empty.hidden=!q||$('.closing-table tbody tr:not([hidden])').length>0}});
+document.addEventListener('input',e=>{if(e.target?.id==='attestation-search'){const q=norm(e.target.value);$$('[data-attestation-row]').forEach(row=>row.style.display=norm(row.dataset.attestationRow).includes(q)?'table-row':'none')}});
+document.addEventListener('input',e=>{if(e.target?.id==='closing-officer-search'){const q=norm(e.target.value);$$('.closing-table tbody tr').forEach(row=>{const name=norm(row.cells[0]?.textContent||'');row.hidden=!!q&&!name.includes(q)});const empty=$('#closing-officer-search-empty');if(empty)empty.hidden=!q||$$('.closing-table tbody tr:not([hidden])').length>0}});
 document.addEventListener('click',e=>{
  const b=e.target.closest?.('[data-action="petty-total-details"],[data-action="attach-invoice-photo"],[data-action="view-invoice-photo"],[data-action="invoice-photo-prev"],[data-action="invoice-photo-next"],[data-action="invoice-photo-delete"]');
  if(!b)return;
