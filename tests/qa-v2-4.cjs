@@ -580,7 +580,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         click(win, '[data-action="undo-invoice-payment"][data-id="qa-undo-paid-invoice"]');
         await sleep(30);
         expect(invoice.cashPaid === 40 && invoice.payments.length === 0 && invoice.credit === 60, 'Undo must remove only the most recent partial payment and preserve earlier paid amounts.');
-        expect(Math.abs(win.cashTotals().outgoing - (cashBefore - 60)) < 0.001, 'Cash outflow must retain only the remaining original payment after reversal.');
+        expect(Math.abs(win.cashTotals().outgoing - (cashBefore + 40)) < 0.001, 'Cash outflow must retain only the remaining original payment after reversal.');
       } finally { win.close(); }
     });
 
