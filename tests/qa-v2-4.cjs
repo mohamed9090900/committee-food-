@@ -558,6 +558,30 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       } finally { win.close(); }
     });
 
+    check('2.10.5 invoice payment can be reversed without losing payment history', async () => {
+      const temp = createRuntime(), win = temp.w, doc = win.document;
+      try {
+        await waitFor(() => doc.querySelector('.meal-tabs-simple'), 'invoice payment reversal screen');
+        const c = win.activeCommittee(), date = doc.querySelector('#global-date').value;
+        const invoice = { id:'qa-undo-paid-invoice', date, supplier:'مورد اختبار', invoiceNo:'UNDO-01', lines:[{id:'qa-undo-line',name:'بند اختبار',qty:1,unit:'مرة',total:100,kind:'item'}], total:100,cashPaid:100,credit:0,payments:[] };
+        c.purchases.push(invoice);
+        await win.save();
+        click(win, '[data-page="purchases"]');
+        let row = [...doc.querySelectorAll('#page-content tbody tr')].find(tr => tr.textContent.includes('UNDO-01'));
+        expect(row && row.textContent.includes('100 ج') && row.querySelector('[data-action="undo-invoice-payment"]'), 'A paid invoice must expose a payment reversal action.');
+        click(win, '[data-action="undo-invoice-payment"][data-id="qa-undo-paid-invoice"]');
+        await sleep(30);
+        expect(invoice.cashPaid === 0 && invoice.credit === 100, 'Undoing the original paid amount must restore the full invoice debt.');
+        expect(win.cashTotals().outgoing === 0, 'Undoing the original paid amount must remove it from cash outflow.');
+        invoice.cashPaid = 40; invoice.payments = [{id:'qa-undo-partial',date,amount:10}]; invoice.credit = 50;
+        await win.save();
+        click(win, '[data-action="undo-invoice-payment"][data-id="qa-undo-paid-invoice"]');
+        await sleep(30);
+        expect(invoice.cashPaid === 40 && invoice.payments.length === 0 && invoice.credit === 60, 'Undo must remove only the most recent partial payment and preserve earlier paid amounts.');
+        expect(win.cashTotals().outgoing === 40, 'Cash outflow must retain only the remaining original payment after reversal.');
+      } finally { win.close(); }
+    });
+
     check('The debt tile opens outstanding supplier invoice details', async () => {
       click(w, '[data-page="cash"]');
       await sleep(20);
