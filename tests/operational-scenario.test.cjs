@@ -329,6 +329,7 @@ test('legacy officer deposits without an officer ID are matched by a unique norm
   assert.equal(row.automatic, true, 'A name-resolved deposit must add the officer to closing automatically.');
   const statement = w.renderClosingOfficerDetails(c, officer.id);
   assert.ok(statement.includes('19 ج'), 'The individual statement must show the name-resolved deposit total.');
+  c.cashMovements = c.cashMovements.filter(x => x.id !== 'scenario-legacy-attestation');
 });
 
 test('date filters include only matching meal records and keep chronological ordering', () => {
