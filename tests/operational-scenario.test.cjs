@@ -581,8 +581,7 @@ test('manual committee period spans a month boundary without auto-closing or res
   assert.ok(kept.purchases.some(x => x.id === 'jan-boundary-purchase'));
   assert.ok(kept.cashMovements.some(x => x.id === 'jan-boundary-cash'));
   w.eval("closingPeriod={from:'',to:''}");
-  assert.deepEqual(w.committeeClosingDateRange(kept), {
-    from: '2026-12-20',
-    to: '2027-01-15'
-  });
+  const period = w.committeeClosingDateRange(kept);
+  assert.equal(period.from, '2026-12-20');
+  assert.equal(period.to, '2027-01-15');
 });
