@@ -533,3 +533,56 @@ test('two devices merge separate live changes but flag same-record edits and del
   const deleteConflict = sync.mergeThreeWay(base, deleteA, editOther);
   assert.ok(deleteConflict.conflicts.some(path => path.includes('scenario-purchase-001')));
 });
+
+
+test('manual committee period spans a month boundary without auto-closing or resetting records', () => {
+  const crossing = stateCopy();
+  const c = crossing.committees[0];
+  c.status = 'active';
+  c.startDate = '2026-12-20';
+  c.endDate = '2027-01-15';
+  c.days['2027-01-01'] = {
+    date: '2027-01-01',
+    meals: {
+      breakfast: { entries: [{
+        id: 'jan-boundary-meal', officerId: c.officers[0].id,
+        officerName: c.officers[0].name, itemId: 'scenario-eggs',
+        name: 'بيض', qty: 1, unit: 'قطعة', unitPrice: 7, lineTotal: 7
+      }] },
+      lunch: { entries: [] },
+      dinner: { entries: [] }
+    }
+  };
+  c.cashMovements.push({
+    id: 'jan-boundary-cash', date: '2027-01-01', type: 'in',
+    description: 'إيداع بعد بداية الشهر الجديد', amount: 25
+  });
+  c.purchases.push({
+    id: 'jan-boundary-purchase', date: '2027-01-01', supplier: 'مورد يناير',
+    invoiceNo: 'JAN-01',
+    lines: [{ id: 'jan-boundary-line', name: 'بيض', qty: 2, unit: 'قطعة', total: 14 }],
+    total: 14, cashPaid: 14, credit: 0, payments: []
+  });
+  const expectedIds = {
+    days: Object.keys(c.days).sort(),
+    purchases: c.purchases.map(x => x.id),
+    cash: c.cashMovements.map(x => x.id)
+  };
+  const migrated = w.migrateAppData(crossing);
+  assert.ok(migrated);
+  const kept = migrated.committees[0];
+  assert.equal(kept.status, 'active');
+  assert.equal(kept.startDate, '2026-12-20');
+  assert.equal(kept.endDate, '2027-01-15');
+  assert.deepEqual(Object.keys(kept.days).sort(), expectedIds.days);
+  assert.deepEqual(kept.purchases.map(x => x.id), expectedIds.purchases);
+  assert.deepEqual(kept.cashMovements.map(x => x.id), expectedIds.cash);
+  assert.ok(kept.days['2027-01-01'].meals.breakfast.entries.some(x => x.id === 'jan-boundary-meal'));
+  assert.ok(kept.purchases.some(x => x.id === 'jan-boundary-purchase'));
+  assert.ok(kept.cashMovements.some(x => x.id === 'jan-boundary-cash'));
+  w.eval("closingPeriod={from:'',to:''}");
+  assert.deepEqual(w.committeeClosingDateRange(kept), {
+    from: '2026-12-20',
+    to: '2027-01-15'
+  });
+});

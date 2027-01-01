@@ -70,31 +70,28 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const fresh = w.newCommittee('لجنة اختبار الوحدات', []);
       expect(expected.every(unit => fresh.units.includes(unit)), 'New committees must start with the same food units.');
     });
-    check('Fixed quantity shortcuts have the agreed order and unit conversion', () => {
+    check('Fixed quantity shortcuts adapt to units and stop at one for ordinary units', () => {
+      const expectedFractions = 'ربع|تلت|نص|تلات تربع|1';
       const kg = w.fixedQuantityButtons('كيلو');
-      expect(kg.map(x => x.label).join('|') === '100 جم|200 جم|¼|½|¾|1', 'Kilogram shortcuts must show 100 g, 200 g, quarter, half, three-quarter and one.');
-      expect(kg.map(x => x.value).join('|') === '0.1|0.2|0.25|0.5|0.75|1', 'Kilogram shortcuts must convert grams and fractions correctly.');
+      expect(kg.map(x => x.label).join('|') === '50 جم|100 جم|150 جم|200 جم|' + expectedFractions, 'Kilogram shortcuts must show 50 g, 100 g, 150 g, 200 g, then fractions through one.');
+      expect(kg.map(x => x.value).join('|') === '0.05|0.1|0.15|0.2|0.25|0.333|0.5|0.75|1', 'Kilogram shortcuts must convert grams and fractions correctly.');
       const grams = w.fixedQuantityButtons('جرام');
-      expect(grams.map(x => x.label).join('|') === '100|200|250|500|750|1000', 'Gram unit must use whole gram amounts.');
+      expect(grams.map(x => x.label).join('|') === '100|200|250|500|750|1000', 'Gram unit must retain whole gram amounts.');
       const liter = w.fixedQuantityButtons('لتر');
-      expect(liter.map(x => x.label).join('|') === '100 مل|200 مل|¼|½|¾|1' && liter[0].value === 0.1, 'Liter must show 100 ml, 200 ml, quarter, half, three-quarter and one.');
-      const sandwich = w.fixedQuantityButtons('سندوتش');
-      expect(sandwich.map(x => x.label).join('|') === '½|1', 'Sandwich unit must use half and one only.');
-      const piece = w.fixedQuantityButtons('قطعة');
-      expect(piece.map(x => x.label).join('|') === '½|1', 'Piece unit must use half and one only.');
-      const bag = w.fixedQuantityButtons('كيس');
-      expect(bag.map(x => x.label).join('|') === '1', 'Bag unit must show one only.');
-      const pack = w.fixedQuantityButtons('باكو');
-      expect(pack.map(x => x.label).join('|') === '1', 'Pack unit must show one only.');
-      expect(w.fixedQuantityButtons('ملليلتر').map(x => x.label).join('|') === '100|200|250|500|750|1000', 'Milliliter unit must use whole milliliter amounts.');
-      expect(w.fixedQuantityButtons('كيلو').map(x => x.label).join('|') === '100 جم|200 جم|¼|½|¾|1', 'Kilogram unit must include the full approved shortcut set.');
+      expect(liter.map(x => x.label).join('|') === ('50 مل|100 مل|150 مل|200 مل|' + expectedFractions) && liter[0].value === 0.05, 'Liter shortcuts must show 50 ml, 100 ml, 150 ml, 200 ml, then fractions through one.');
+      for (const unit of ['سندوتش','قطعة','رغيف','زجاجة','علبة','كيس','عبوة','طبق','كوب','باكو','برطمان','جركن','كرتونة','دستة','شريحة','قالب']) {
+        const buttons = w.fixedQuantityButtons(unit);
+        expect(buttons.map(x => x.label).join('|') === expectedFractions, unit + ' must offer quarter, third, half, three-quarter and one.');
+        expect(buttons[buttons.length - 1].value === 1 && buttons.every(x => x.value <= 1), unit + ' quick choices must stop at one.');
+      }
+      expect(w.fixedQuantityButtons('ملليلتر').map(x => x.label).join('|') === '100|200|250|500|750|1000', 'Milliliter unit must retain whole milliliter amounts.');
     });
-    check('Shortcut buttons render as one compact row in the agreed order', () => {
+    check('Shortcut buttons render all nine kilogram choices in the requested order', () => {
       const holder = d.createElement('div');
       holder.innerHTML = w.quantityShortcutsMarkup(w.activeCommittee(), 'كيلو', 'qty-qa');
       const buttons = [...holder.querySelectorAll('.quantity-shortcut')];
-      expect(buttons.length === 6, 'All six agreed kilogram shortcuts should render.');
-      expect(buttons.map(x => x.textContent).join('|') === '100 جم|200 جم|¼|½|¾|1', 'Rendered shortcut order must match the approved layout.');
+      expect(buttons.length === 9, 'All nine kilogram shortcuts should render.');
+      expect(buttons.map(x => x.textContent).join('|') === '50 جم|100 جم|150 جم|200 جم|ربع|تلت|نص|تلات تربع|1', 'Rendered shortcut order must match the requested layout.');
       expect(!holder.querySelector('.quantity-shortcut-group'), 'Shortcut buttons must not be split into titled groups.');
       expect(buttons.every(x => x.dataset.target === 'qty-qa'), 'Every shortcut must target the requested quantity input.');
     });
@@ -302,7 +299,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       const form = d.querySelector('#purchase-line-add');
       expect(form?.classList.contains('purchase-line-form'), 'Purchase form class must be present.');
       expect(cssSource.includes('margin:0 0 16px auto;'), 'Purchase form must align to the right on desktop.');
-      expect(d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut').length === 1, 'Other units must show only one by default.');
+      expect(d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut').length === 5, 'Default non-weight units must show the five fraction shortcuts through one.');
       const unit = get(form.querySelector('#purchase-line-unit'));
       unit.value = 'كيلو';
       unit.dispatchEvent(new w.Event('change', { bubbles: true }));
@@ -311,7 +308,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
       expect(Number(d.querySelector('#purchase-line-qty').value) === 0.1, '100 g shortcut must select 0.1 kg.');
       unit.value = 'كيس';
       unit.dispatchEvent(new w.Event('change', { bubbles: true }));
-      expect([...d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut')].map(x => x.textContent).join('|') === '1', 'Bag purchase quantity must use fractions up to one.');
+      expect([...d.querySelectorAll('#purchase-qty-shortcuts .quantity-shortcut')].map(x => x.textContent).join('|') === 'ربع|تلت|نص|تلات تربع|1', 'Bag purchase quantity must show all fractions up to one.');
       click(w, '#purchase-qty-shortcuts button[data-value="1"]');
       expect(Number(d.querySelector('#purchase-line-qty').value) === 1, 'A bag shortcut must select one bag.');
     });
