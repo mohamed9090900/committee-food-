@@ -576,6 +576,7 @@ function entries(c, date, meal) { return day(c, date).meals[meal].entries; }
         expect(Math.abs(win.cashTotals().outgoing - cashBefore) < 0.001, 'Undoing the original paid amount must remove it from cash outflow.');
         invoice.cashPaid = 40; invoice.payments = [{id:'qa-undo-partial',date,amount:10}]; invoice.credit = 50;
         await win.save();
+        win.renderPage();
         click(win, '[data-action="undo-invoice-payment"][data-id="qa-undo-paid-invoice"]');
         await sleep(30);
         expect(invoice.cashPaid === 40 && invoice.payments.length === 0 && invoice.credit === 60, 'Undo must remove only the most recent partial payment and preserve earlier paid amounts.');
