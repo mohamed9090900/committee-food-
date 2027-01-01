@@ -574,9 +574,9 @@ test('manual committee period spans a month boundary without auto-closing or res
   assert.equal(kept.status, 'active');
   assert.equal(kept.startDate, '2026-12-20');
   assert.equal(kept.endDate, '2027-01-15');
-  assert.deepEqual(Object.keys(kept.days).sort(), expectedIds.days);
-  assert.deepEqual(kept.purchases.map(x => x.id), expectedIds.purchases);
-  assert.deepEqual(kept.cashMovements.map(x => x.id), expectedIds.cash);
+  assert.equal(Object.keys(kept.days).sort().join('|'), expectedIds.days.join('|'));
+  assert.equal(Array.from(kept.purchases, x => x.id).join('|'), expectedIds.purchases.join('|'));
+  assert.equal(Array.from(kept.cashMovements, x => x.id).join('|'), expectedIds.cash.join('|'));
   assert.ok(kept.days['2027-01-01'].meals.breakfast.entries.some(x => x.id === 'jan-boundary-meal'));
   assert.ok(kept.purchases.some(x => x.id === 'jan-boundary-purchase'));
   assert.ok(kept.cashMovements.some(x => x.id === 'jan-boundary-cash'));
