@@ -301,6 +301,36 @@ test('closing statement includes automatic participants, manual officers, deposi
   assert.equal(byId(c.officers[5].id).manual, true);
 });
 
+test('closing defaults to the whole committee period and includes all officer deposits', () => {
+  w.eval("closingPeriod={from:'',to:''}");
+  const c = committee();
+  const screen = w.renderClosingCommittee(c);
+  assert.ok(screen.includes('name="from" value="2026-12-01"'), 'Default closing range must start from the committee start date, not the current month.');
+  assert.ok(screen.includes('126 ج'), 'Default closing table must include all December officer deposits across the committee period.');
+  const statement = w.renderClosingOfficerDetails(c, c.officers[1].id);
+  assert.ok(statement.includes('كشف حساب ضابط اختبار 02'));
+  assert.ok(statement.includes('74 ج'), 'Officer statement must include meal consumption from the committee start date.');
+  assert.ok(statement.includes('10 ج'), 'Officer statement must include the officer deposit from the committee start date.');
+});
+
+test('legacy officer deposits without an officer ID are matched by a unique normalized officer name', () => {
+  const c = committee(), officer = c.officers[1];
+  c.cashMovements.push({
+    id: 'scenario-legacy-attestation',
+    date: '2026-12-03',
+    type: 'in',
+    description: 'تصديق قديم بدون رقم ضابط',
+    amount: 9,
+    officerName: officer.name.replace(/\\s+/g, '')
+  });
+  const closing = w.committeeClosingRows(c, '2026-12-01', '2027-01-01');
+  const row = closing.rows.find(x => x.id === officer.id);
+  assert.equal(row.endorsement, 19, 'The old name-only deposit must be added to the already linked deposit.');
+  assert.equal(row.automatic, true, 'A name-resolved deposit must add the officer to closing automatically.');
+  const statement = w.renderClosingOfficerDetails(c, officer.id);
+  assert.ok(statement.includes('19 ج'), 'The individual statement must show the name-resolved deposit total.');
+});
+
 test('date filters include only matching meal records and keep chronological ordering', () => {
   const all = w.allEntries('', '');
   const firstDay = w.allEntries('2026-12-01', '2026-12-01');
